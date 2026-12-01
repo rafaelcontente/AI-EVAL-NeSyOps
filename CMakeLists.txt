@@ -44,6 +44,10 @@ add_library(ai_eval_core STATIC
   src/core/supervision/audit_chain.cpp
   src/core/supervision/compliance.cpp
   src/core/supervision/meta_cognition.cpp
+  src/core/data/golden.cpp
+  src/core/data/generator.cpp
+  src/core/data/validator.cpp
+  src/core/data/lineage.cpp
 )
 target_include_directories(ai_eval_core PUBLIC src)
 target_link_libraries(ai_eval_core PUBLIC OpenSSL::SSL OpenSSL::Crypto)
@@ -71,6 +75,10 @@ add_executable(ai_eval_tests
   tests/cpp/test_audit_chain.cpp
   tests/cpp/test_compliance.cpp
   tests/cpp/test_meta_cognition.cpp
+  tests/cpp/test_golden.cpp
+  tests/cpp/test_generator.cpp
+  tests/cpp/test_validator.cpp
+  tests/cpp/test_lineage.cpp
 )
 target_link_libraries(ai_eval_tests PRIVATE ai_eval_core gtest_main)
 add_test(NAME ai_eval_tests COMMAND ai_eval_tests)

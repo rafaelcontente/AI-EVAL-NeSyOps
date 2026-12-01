@@ -1,4 +1,8 @@
 #include "../core/audit.hpp"
+#include "../core/data/generator.hpp"
+#include "../core/data/golden.hpp"
+#include "../core/data/lineage.hpp"
+#include "../core/data/validator.hpp"
 #include "../core/mcp/client.hpp"
 #include "../core/mcp/fallback.hpp"
 #include "../core/mcp/pool.hpp"
@@ -354,4 +358,70 @@ PYBIND11_MODULE(_ai_eval_core, m) {
              py::arg("escalate_threshold") = 0.6)
         .def("assess", &ai_eval::supervision::MetaCognition::assess)
         .def("dont_know", &ai_eval::supervision::MetaCognition::dont_know);
+
+    // ========== M6: Data & Golden Datasets ==========
+    py::class_<ai_eval::data::GoldenEntry>(m, "GoldenEntry")
+        .def(py::init<>())
+        .def_readwrite("id", &ai_eval::data::GoldenEntry::id)
+        .def_readwrite("domain", &ai_eval::data::GoldenEntry::domain)
+        .def_readwrite("question", &ai_eval::data::GoldenEntry::question)
+        .def_readwrite("expected_answer", &ai_eval::data::GoldenEntry::expected_answer)
+        .def_readwrite("context", &ai_eval::data::GoldenEntry::context)
+        .def_readwrite("tags", &ai_eval::data::GoldenEntry::tags)
+        .def_readwrite("difficulty", &ai_eval::data::GoldenEntry::difficulty);
+
+    py::class_<ai_eval::data::GoldenDataset>(m, "GoldenDataset")
+        .def(py::init<>())
+        .def("load", &ai_eval::data::GoldenDataset::load)
+        .def("get", &ai_eval::data::GoldenDataset::get, py::return_value_policy::reference)
+        .def("filter_by_domain", &ai_eval::data::GoldenDataset::filter_by_domain)
+        .def("filter_by_difficulty", &ai_eval::data::GoldenDataset::filter_by_difficulty)
+        .def_property_readonly("content_hash", &ai_eval::data::GoldenDataset::content_hash)
+        .def_property_readonly("version", &ai_eval::data::GoldenDataset::version)
+        .def_property_readonly("entries", &ai_eval::data::GoldenDataset::entries);
+
+    py::class_<ai_eval::data::Template>(m, "Template")
+        .def(py::init<>())
+        .def_readwrite("domain", &ai_eval::data::Template::domain)
+        .def_readwrite("question_patterns", &ai_eval::data::Template::question_patterns)
+        .def_readwrite("difficulty", &ai_eval::data::Template::difficulty);
+
+    py::class_<ai_eval::data::TestCaseGenerator>(m, "TestCaseGenerator")
+        .def(py::init<unsigned>(), py::arg("seed") = 42)
+        .def("add_template", &ai_eval::data::TestCaseGenerator::add_template)
+        .def("generate", &ai_eval::data::TestCaseGenerator::generate, py::arg("count"),
+             py::arg("domain") = "");
+
+    py::class_<ai_eval::data::ValidationRule>(m, "ValidationRule")
+        .def(py::init<>())
+        .def_readwrite("name", &ai_eval::data::ValidationRule::name);
+
+    py::class_<ai_eval::data::ValidationResult>(m, "ValidationResult")
+        .def(py::init<>())
+        .def_readwrite("valid", &ai_eval::data::ValidationResult::valid)
+        .def_readwrite("errors", &ai_eval::data::ValidationResult::errors);
+
+    py::class_<ai_eval::data::DataValidator>(m, "DataValidator")
+        .def(py::init<>())
+        .def("add_rule", &ai_eval::data::DataValidator::add_rule)
+        .def("validate", &ai_eval::data::DataValidator::validate)
+        .def_static("non_empty", &ai_eval::data::DataValidator::non_empty)
+        .def_static("is_number", &ai_eval::data::DataValidator::is_number)
+        .def_static("positive_number", &ai_eval::data::DataValidator::positive_number)
+        .def_static("max_length", &ai_eval::data::DataValidator::max_length);
+
+    py::class_<ai_eval::data::LineageNode>(m, "LineageNode")
+        .def(py::init<>())
+        .def_readwrite("id", &ai_eval::data::LineageNode::id)
+        .def_readwrite("source", &ai_eval::data::LineageNode::source)
+        .def_readwrite("transformation", &ai_eval::data::LineageNode::transformation)
+        .def_readwrite("timestamp", &ai_eval::data::LineageNode::timestamp)
+        .def_readwrite("parent_id", &ai_eval::data::LineageNode::parent_id);
+
+    py::class_<ai_eval::data::DataLineage>(m, "DataLineage")
+        .def(py::init<>())
+        .def("add_node", &ai_eval::data::DataLineage::add_node)
+        .def("trace", &ai_eval::data::DataLineage::trace)
+        .def("to_json", &ai_eval::data::DataLineage::to_json)
+        .def_property_readonly("size", &ai_eval::data::DataLineage::size);
 }
