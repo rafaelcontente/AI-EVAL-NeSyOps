@@ -9,6 +9,11 @@
 #include "../core/mcp/provider.hpp"
 #include "../core/metrics.hpp"
 #include "../core/models.hpp"
+#include "../core/reporting/audit_exporter.hpp"
+#include "../core/reporting/compliance_report.hpp"
+#include "../core/reporting/model_card.hpp"
+#include "../core/reporting/report_builder.hpp"
+#include "../core/reporting/template.hpp"
 #include "../core/runner.hpp"
 #include "../core/supervision/audit_chain.hpp"
 #include "../core/supervision/compliance.hpp"
@@ -424,4 +429,77 @@ PYBIND11_MODULE(_ai_eval_core, m) {
         .def("trace", &ai_eval::data::DataLineage::trace)
         .def("to_json", &ai_eval::data::DataLineage::to_json)
         .def_property_readonly("size", &ai_eval::data::DataLineage::size);
+
+    // ========== M7: Reporting & Export ==========
+    py::enum_<ai_eval::reporting::Format>(m, "ReportFormat")
+        .value("JSON", ai_eval::reporting::Format::JSON)
+        .value("MARKDOWN", ai_eval::reporting::Format::MARKDOWN)
+        .value("HTML", ai_eval::reporting::Format::HTML)
+        .value("TEXT", ai_eval::reporting::Format::TEXT);
+
+    py::class_<ai_eval::reporting::ReportSection>(m, "ReportSection")
+        .def(py::init<>())
+        .def_readwrite("title", &ai_eval::reporting::ReportSection::title)
+        .def_readwrite("content", &ai_eval::reporting::ReportSection::content)
+        .def("add_metric", &ai_eval::reporting::ReportSection::add_metric)
+        .def_property_readonly(
+            "metrics", [](const ai_eval::reporting::ReportSection &s) { return s.metrics; });
+
+    py::class_<ai_eval::reporting::TemplateEngine>(m, "TemplateEngine")
+        .def(py::init<>())
+        .def("set", &ai_eval::reporting::TemplateEngine::set)
+        .def("render", &ai_eval::reporting::TemplateEngine::render)
+        .def("clear", &ai_eval::reporting::TemplateEngine::clear)
+        .def_property_readonly("variable_count",
+                               &ai_eval::reporting::TemplateEngine::variable_count);
+
+    py::class_<ai_eval::reporting::ReportBuilder>(m, "ReportBuilder")
+        .def(py::init<>())
+        .def("set_title", &ai_eval::reporting::ReportBuilder::set_title)
+        .def("set_author", &ai_eval::reporting::ReportBuilder::set_author)
+        .def("set_version", &ai_eval::reporting::ReportBuilder::set_version)
+        .def("add_section", &ai_eval::reporting::ReportBuilder::add_section)
+        .def("to_json", &ai_eval::reporting::ReportBuilder::to_json)
+        .def("to_markdown", &ai_eval::reporting::ReportBuilder::to_markdown)
+        .def("to_html", &ai_eval::reporting::ReportBuilder::to_html)
+        .def_property_readonly("section_count", &ai_eval::reporting::ReportBuilder::section_count);
+
+    py::class_<ai_eval::reporting::AuditExport>(m, "AuditExport")
+        .def(py::init<>())
+        .def_readwrite("format", &ai_eval::reporting::AuditExport::format)
+        .def_readwrite("content", &ai_eval::reporting::AuditExport::content)
+        .def_readwrite("entry_count", &ai_eval::reporting::AuditExport::entry_count)
+        .def_readwrite("integrity_hash", &ai_eval::reporting::AuditExport::integrity_hash);
+
+    py::class_<ai_eval::reporting::AuditExporter>(m, "AuditExporter")
+        .def_static("export_chain", &ai_eval::reporting::AuditExporter::export_chain)
+        .def_static("export_log", &ai_eval::reporting::AuditExporter::export_log);
+
+    py::class_<ai_eval::reporting::ComplianceReportData>(m, "ComplianceReportData")
+        .def(py::init<>())
+        .def_readwrite("system_name", &ai_eval::reporting::ComplianceReportData::system_name)
+        .def_readwrite("use_case", &ai_eval::reporting::ComplianceReportData::use_case)
+        .def_readwrite("risk_class", &ai_eval::reporting::ComplianceReportData::risk_class)
+        .def_readwrite("rgpd_compliant", &ai_eval::reporting::ComplianceReportData::rgpd_compliant)
+        .def_readwrite("issues", &ai_eval::reporting::ComplianceReportData::issues)
+        .def_readwrite("generated_at", &ai_eval::reporting::ComplianceReportData::generated_at);
+
+    py::class_<ai_eval::reporting::ComplianceReportGenerator>(m, "ComplianceReportGenerator")
+        .def_static("generate", &ai_eval::reporting::ComplianceReportGenerator::generate)
+        .def_static("to_markdown", &ai_eval::reporting::ComplianceReportGenerator::to_markdown)
+        .def_static("to_json", &ai_eval::reporting::ComplianceReportGenerator::to_json);
+
+    py::class_<ai_eval::reporting::ModelCardData>(m, "ModelCardData")
+        .def(py::init<>())
+        .def_readwrite("model_name", &ai_eval::reporting::ModelCardData::model_name)
+        .def_readwrite("model_version", &ai_eval::reporting::ModelCardData::model_version)
+        .def_readwrite("provider", &ai_eval::reporting::ModelCardData::provider)
+        .def_readwrite("description", &ai_eval::reporting::ModelCardData::description)
+        .def_readwrite("intended_use", &ai_eval::reporting::ModelCardData::intended_use)
+        .def_readwrite("limitations", &ai_eval::reporting::ModelCardData::limitations)
+        .def_readwrite("metrics", &ai_eval::reporting::ModelCardData::metrics);
+
+    py::class_<ai_eval::reporting::ModelCard>(m, "ModelCard")
+        .def_static("to_markdown", &ai_eval::reporting::ModelCard::to_markdown)
+        .def_static("to_json", &ai_eval::reporting::ModelCard::to_json);
 }
