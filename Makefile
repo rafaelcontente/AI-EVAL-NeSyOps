@@ -41,3 +41,9 @@ test-representation-batteries:
 
 test-reasoning-batteries:
 	@.venv/bin/python examples/run_reasoning_batteries.py
+
+test-action-batteries:
+	@.venv/bin/python examples/run_action_batteries.py
+
+test-verification-batteries:
+	@.venv/bin/python examples/run_verification_batteries.py
