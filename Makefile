@@ -47,3 +47,6 @@ test-action-batteries:
 
 test-verification-batteries:
 	@.venv/bin/python examples/run_verification_batteries.py
+
+test-explainability-batteries:
+	@.venv/bin/python examples/run_explainability_batteries.py
