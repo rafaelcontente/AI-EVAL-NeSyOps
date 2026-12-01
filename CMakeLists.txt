@@ -36,6 +36,9 @@ add_library(ai_eval_core STATIC
   src/core/metrics.cpp
   src/core/mcp/client.cpp
   src/core/mcp/pool.cpp
+  src/core/symbolic/rules.cpp
+  src/core/symbolic/ontology.cpp
+  src/core/symbolic/verify.cpp
 )
 target_include_directories(ai_eval_core PUBLIC src)
 target_link_libraries(ai_eval_core PUBLIC OpenSSL::SSL OpenSSL::Crypto)
@@ -55,6 +58,9 @@ add_executable(ai_eval_tests
   tests/cpp/test_mcp_client.cpp
   tests/cpp/test_mcp_pool.cpp
   tests/cpp/test_mcp_fallback.cpp
+  tests/cpp/test_rules.cpp
+  tests/cpp/test_ontology.cpp
+  tests/cpp/test_verify.cpp
 )
 target_link_libraries(ai_eval_tests PRIVATE ai_eval_core gtest_main)
 add_test(NAME ai_eval_tests COMMAND ai_eval_tests)

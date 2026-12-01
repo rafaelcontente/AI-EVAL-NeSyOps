@@ -6,6 +6,9 @@
 #include "../core/metrics.hpp"
 #include "../core/models.hpp"
 #include "../core/runner.hpp"
+#include "../core/symbolic/ontology.hpp"
+#include "../core/symbolic/rules.hpp"
+#include "../core/symbolic/verify.hpp"
 #include <pybind11/chrono.h>
 #include <pybind11/functional.h>
 #include <pybind11/pybind11.h>
@@ -185,4 +188,85 @@ PYBIND11_MODULE(_ai_eval_core, m) {
         .def("complete_with_fallback", &ai_eval::mcp::FallbackHandler::complete_with_fallback,
              py::arg("messages"))
         .def("provider_count", &ai_eval::mcp::FallbackHandler::provider_count);
+
+    // ========== M4: Neuro-Symbolic ==========
+    py::enum_<ai_eval::symbolic::Op>(m, "Op")
+        .value("EQ", ai_eval::symbolic::Op::EQ)
+        .value("NE", ai_eval::symbolic::Op::NE)
+        .value("IN", ai_eval::symbolic::Op::IN)
+        .value("NOT_IN", ai_eval::symbolic::Op::NOT_IN)
+        .value("EXISTS", ai_eval::symbolic::Op::EXISTS)
+        .value("NOT_EXISTS", ai_eval::symbolic::Op::NOT_EXISTS);
+
+    py::enum_<ai_eval::symbolic::Severity>(m, "Severity")
+        .value("HARD", ai_eval::symbolic::Severity::HARD)
+        .value("SOFT", ai_eval::symbolic::Severity::SOFT);
+
+    py::class_<ai_eval::symbolic::Condition>(m, "Condition")
+        .def(py::init<>())
+        .def_readwrite("key", &ai_eval::symbolic::Condition::key)
+        .def_readwrite("op", &ai_eval::symbolic::Condition::op)
+        .def_readwrite("values", &ai_eval::symbolic::Condition::values);
+
+    py::class_<ai_eval::symbolic::Rule>(m, "Rule")
+        .def(py::init<>())
+        .def_readwrite("id", &ai_eval::symbolic::Rule::id)
+        .def_readwrite("conditions", &ai_eval::symbolic::Rule::conditions)
+        .def_readwrite("conclusion_key", &ai_eval::symbolic::Rule::conclusion_key)
+        .def_readwrite("conclusion_value", &ai_eval::symbolic::Rule::conclusion_value)
+        .def_readwrite("severity", &ai_eval::symbolic::Rule::severity)
+        .def_readwrite("description", &ai_eval::symbolic::Rule::description);
+
+    py::class_<ai_eval::symbolic::Violation>(m, "Violation")
+        .def(py::init<>())
+        .def_readwrite("rule_id", &ai_eval::symbolic::Violation::rule_id)
+        .def_readwrite("message", &ai_eval::symbolic::Violation::message)
+        .def_readwrite("severity", &ai_eval::symbolic::Violation::severity)
+        .def_readwrite("explanation", &ai_eval::symbolic::Violation::explanation);
+
+    py::class_<ai_eval::symbolic::RuleEngine>(m, "RuleEngine")
+        .def(py::init<>())
+        .def("add_rule", &ai_eval::symbolic::RuleEngine::add_rule, py::arg("rule"))
+        .def("check", &ai_eval::symbolic::RuleEngine::check, py::arg("store"))
+        .def("rule_count", &ai_eval::symbolic::RuleEngine::rule_count);
+
+    py::class_<ai_eval::symbolic::Ontology>(m, "Ontology")
+        .def(py::init<>())
+        .def("add_class", &ai_eval::symbolic::Ontology::add_class, py::arg("cls"),
+             py::arg("parent") = "")
+        .def("add_property", &ai_eval::symbolic::Ontology::add_property, py::arg("prop"),
+             py::arg("domain"), py::arg("range"))
+        .def("is_subclass_of", &ai_eval::symbolic::Ontology::is_subclass_of)
+        .def("validate_triple", &ai_eval::symbolic::Ontology::validate_triple)
+        .def_property_readonly("last_error", &ai_eval::symbolic::Ontology::last_error);
+
+    py::enum_<ai_eval::symbolic::Decision>(m, "Decision")
+        .value("APPROVE", ai_eval::symbolic::Decision::APPROVE)
+        .value("FLAG", ai_eval::symbolic::Decision::FLAG)
+        .value("ESCALATE", ai_eval::symbolic::Decision::ESCALATE)
+        .value("REJECT", ai_eval::symbolic::Decision::REJECT);
+
+    py::class_<ai_eval::symbolic::VerifyResult>(m, "VerifyResult")
+        .def(py::init<>())
+        .def_readwrite("ontologically_valid", &ai_eval::symbolic::VerifyResult::ontologically_valid)
+        .def_readwrite("violations", &ai_eval::symbolic::VerifyResult::violations)
+        .def_readwrite("confidence", &ai_eval::symbolic::VerifyResult::confidence)
+        .def_readwrite("decision", &ai_eval::symbolic::VerifyResult::decision)
+        .def_readwrite("reason", &ai_eval::symbolic::VerifyResult::reason);
+
+    py::class_<ai_eval::symbolic::ConfidenceAssessor>(m, "ConfidenceAssessor")
+        .def(py::init<>())
+        .def_readwrite("hard_violation_penalty",
+                       &ai_eval::symbolic::ConfidenceAssessor::hard_violation_penalty)
+        .def_readwrite("soft_violation_penalty",
+                       &ai_eval::symbolic::ConfidenceAssessor::soft_violation_penalty)
+        .def_readwrite("approve_threshold",
+                       &ai_eval::symbolic::ConfidenceAssessor::approve_threshold)
+        .def_readwrite("escalate_threshold",
+                       &ai_eval::symbolic::ConfidenceAssessor::escalate_threshold)
+        .def("assess", &ai_eval::symbolic::ConfidenceAssessor::assess, py::arg("violations"),
+             py::arg("neural_score"), py::arg("ontologically_valid"), py::arg("context") = "")
+        .def_static("conformal_interval",
+                    &ai_eval::symbolic::ConfidenceAssessor::conformal_interval, py::arg("point"),
+                    py::arg("uncertainty"), py::arg("alpha") = 0.05);
 }
