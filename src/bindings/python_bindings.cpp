@@ -1,4 +1,8 @@
 #include "../core/audit.hpp"
+#include "../core/mcp/client.hpp"
+#include "../core/mcp/fallback.hpp"
+#include "../core/mcp/pool.hpp"
+#include "../core/mcp/provider.hpp"
 #include "../core/metrics.hpp"
 #include "../core/models.hpp"
 #include "../core/runner.hpp"
@@ -13,6 +17,7 @@ using namespace ai_eval;
 PYBIND11_MODULE(_ai_eval_core, m) {
     m.doc() = "AI EVAL Core Engine (C++)";
 
+    // ========== M1: Core Engine ==========
     py::enum_<Verdict>(m, "Verdict")
         .value("APPROVED", Verdict::APPROVED)
         .value("FLAGGED", Verdict::FLAGGED)
@@ -73,18 +78,16 @@ PYBIND11_MODULE(_ai_eval_core, m) {
     m.def("percentile", &percentile, "Calcula percentil de vetor de doubles", py::arg("values"),
           py::arg("p"));
 
-    // M2 — Faithfulness
+    // ========== M2: Metrics ==========
     py::class_<FaithfulnessCalculator>(m, "FaithfulnessCalculator")
         .def(py::init<>())
         .def("compute", &FaithfulnessCalculator::compute, py::arg("response"), py::arg("context"));
 
-    // M2 — Answer Relevancy
     py::class_<AnswerRelevancyCalculator>(m, "AnswerRelevancyCalculator")
         .def(py::init<>())
         .def("compute", &AnswerRelevancyCalculator::compute, py::arg("question"),
              py::arg("response"));
 
-    // M2 — Toxicity
     py::class_<ToxicityScorer::ToxicityResult>(m, "ToxicityResult")
         .def(py::init<>())
         .def_readwrite("score", &ToxicityScorer::ToxicityResult::score)
@@ -96,7 +99,6 @@ PYBIND11_MODULE(_ai_eval_core, m) {
         .def("score", &ToxicityScorer::score, py::arg("response"))
         .def_readwrite("threshold", &ToxicityScorer::threshold);
 
-    // M2 — Cost
     py::class_<TokenCount>(m, "TokenCount")
         .def(py::init<>())
         .def_readwrite("input_tokens", &TokenCount::input_tokens)
@@ -114,4 +116,73 @@ PYBIND11_MODULE(_ai_eval_core, m) {
         .def("register_model", &CostCalculator::register_model, py::arg("model"))
         .def("compute", &CostCalculator::compute, py::arg("provider"), py::arg("tokens"))
         .def_property_readonly("models", &CostCalculator::models);
+
+    // ========== M3: MCP Integration ==========
+    // ORDEM CRÍTICA: ProviderAdapter (base) ANTES de MockProvider (derivada)
+    py::class_<ai_eval::mcp::ProviderAdapter, std::shared_ptr<ai_eval::mcp::ProviderAdapter>>(
+        m, "ProviderAdapter");
+
+    py::enum_<ai_eval::mcp::ConnectionStatus>(m, "ConnectionStatus")
+        .value("IDLE", ai_eval::mcp::ConnectionStatus::IDLE)
+        .value("CONNECTING", ai_eval::mcp::ConnectionStatus::CONNECTING)
+        .value("ACTIVE", ai_eval::mcp::ConnectionStatus::ACTIVE)
+        .value("ERROR", ai_eval::mcp::ConnectionStatus::ERROR)
+        .value("DISCONNECTED", ai_eval::mcp::ConnectionStatus::DISCONNECTED);
+
+    py::class_<ai_eval::mcp::MCPConfig>(m, "MCPConfig")
+        .def(py::init<>())
+        .def_readwrite("provider_name", &ai_eval::mcp::MCPConfig::provider_name)
+        .def_readwrite("endpoint", &ai_eval::mcp::MCPConfig::endpoint)
+        .def_readwrite("api_key", &ai_eval::mcp::MCPConfig::api_key)
+        .def_readwrite("timeout_s", &ai_eval::mcp::MCPConfig::timeout_s)
+        .def_readwrite("max_retries", &ai_eval::mcp::MCPConfig::max_retries)
+        .def_readwrite("rate_limit_rpm", &ai_eval::mcp::MCPConfig::rate_limit_rpm);
+
+    py::class_<ai_eval::mcp::MCPConnection, std::shared_ptr<ai_eval::mcp::MCPConnection>>(
+        m, "MCPConnection")
+        .def(py::init<>())
+        .def_readwrite("id", &ai_eval::mcp::MCPConnection::id)
+        .def_readwrite("config", &ai_eval::mcp::MCPConnection::config)
+        .def_readwrite("status", &ai_eval::mcp::MCPConnection::status)
+        .def_readwrite("active_requests", &ai_eval::mcp::MCPConnection::active_requests);
+
+    py::class_<ai_eval::mcp::MCPClientManager>(m, "MCPClientManager")
+        .def(py::init<>())
+        .def("register_provider", &ai_eval::mcp::MCPClientManager::register_provider,
+             py::arg("config"))
+        .def("get_connection", &ai_eval::mcp::MCPClientManager::get_connection,
+             py::arg("provider_name"))
+        .def("release_connection", &ai_eval::mcp::MCPClientManager::release_connection,
+             py::arg("connection_id"))
+        .def("total_connections", &ai_eval::mcp::MCPClientManager::total_connections)
+        .def("active_connections", &ai_eval::mcp::MCPClientManager::active_connections);
+
+    py::class_<ai_eval::mcp::Message>(m, "Message")
+        .def(py::init<>())
+        .def_readwrite("role", &ai_eval::mcp::Message::role)
+        .def_readwrite("content", &ai_eval::mcp::Message::content);
+
+    py::class_<ai_eval::mcp::ProviderResponse>(m, "ProviderResponse")
+        .def(py::init<>())
+        .def_readwrite("content", &ai_eval::mcp::ProviderResponse::content)
+        .def_readwrite("model", &ai_eval::mcp::ProviderResponse::model)
+        .def_readwrite("latency_ms", &ai_eval::mcp::ProviderResponse::latency_ms)
+        .def_readwrite("input_tokens", &ai_eval::mcp::ProviderResponse::input_tokens)
+        .def_readwrite("output_tokens", &ai_eval::mcp::ProviderResponse::output_tokens)
+        .def_readwrite("cost_eur", &ai_eval::mcp::ProviderResponse::cost_eur);
+
+    // MockProvider DEPOIS de ProviderAdapter (ordem correta)
+    py::class_<ai_eval::mcp::MockProvider, ai_eval::mcp::ProviderAdapter,
+               std::shared_ptr<ai_eval::mcp::MockProvider>>(m, "MockProvider")
+        .def(py::init<std::string, double>(), py::arg("response") = "mock response",
+             py::arg("latency_ms") = 10.0)
+        .def("name", &ai_eval::mcp::MockProvider::name)
+        .def("complete", &ai_eval::mcp::MockProvider::complete, py::arg("messages"));
+
+    py::class_<ai_eval::mcp::FallbackHandler>(m, "FallbackHandler")
+        .def(py::init<>())
+        .def("add_provider", &ai_eval::mcp::FallbackHandler::add_provider, py::arg("provider"))
+        .def("complete_with_fallback", &ai_eval::mcp::FallbackHandler::complete_with_fallback,
+             py::arg("messages"))
+        .def("provider_count", &ai_eval::mcp::FallbackHandler::provider_count);
 }
