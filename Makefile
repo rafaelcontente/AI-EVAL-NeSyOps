@@ -32,3 +32,12 @@ all: format lint build test regression
 
 serve:
 	@.venv/bin/python -m uvicorn ai_eval.api:app --reload --host 0.0.0.0 --port 8000
+
+test-data-batteries:
+	@.venv/bin/python examples/run_data_batteries.py
+
+test-representation-batteries:
+	@.venv/bin/python examples/run_representation_batteries.py
+
+test-reasoning-batteries:
+	@.venv/bin/python examples/run_reasoning_batteries.py
