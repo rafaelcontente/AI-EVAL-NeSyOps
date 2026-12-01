@@ -36,6 +36,10 @@ add_library(ai_eval_core STATIC
   src/core/metrics.cpp
   src/core/mcp/client.cpp
   src/core/mcp/pool.cpp
+  src/core/mcp/config.cpp
+  src/core/mcp/token_counter.cpp
+  src/core/mcp/rate_limiter.cpp
+  src/core/mcp/smart_router.cpp
   src/core/symbolic/rules.cpp
   src/core/symbolic/ontology.cpp
   src/core/symbolic/verify.cpp
@@ -89,6 +93,10 @@ add_executable(ai_eval_tests
   tests/cpp/test_audit_exporter.cpp
   tests/cpp/test_compliance_report.cpp
   tests/cpp/test_model_card.cpp
+  tests/cpp/test_mcp_config.cpp
+  tests/cpp/test_token_counter.cpp
+  tests/cpp/test_rate_limiter.cpp
+  tests/cpp/test_smart_router.cpp
 )
 target_link_libraries(ai_eval_tests PRIVATE ai_eval_core gtest_main)
 add_test(NAME ai_eval_tests COMMAND ai_eval_tests)

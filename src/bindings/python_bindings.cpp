@@ -7,6 +7,9 @@
 #include "../core/mcp/fallback.hpp"
 #include "../core/mcp/pool.hpp"
 #include "../core/mcp/provider.hpp"
+#include "../core/mcp/rate_limiter.hpp"
+#include "../core/mcp/smart_router.hpp"
+#include "../core/mcp/token_counter.hpp"
 #include "../core/metrics.hpp"
 #include "../core/models.hpp"
 #include "../core/reporting/audit_exporter.hpp"
@@ -502,4 +505,37 @@ PYBIND11_MODULE(_ai_eval_core, m) {
     py::class_<ai_eval::reporting::ModelCard>(m, "ModelCard")
         .def_static("to_markdown", &ai_eval::reporting::ModelCard::to_markdown)
         .def_static("to_json", &ai_eval::reporting::ModelCard::to_json);
+
+    // ========== M9: MCP Provider Adapters ==========
+    py::class_<ai_eval::mcp::TokenCounter>(m, "TokenCounter")
+        .def_static("estimate_tokens", &ai_eval::mcp::TokenCounter::estimate_tokens)
+        .def_static("count_tokens", &ai_eval::mcp::TokenCounter::count_tokens)
+        .def_static("compute_cost", &ai_eval::mcp::TokenCounter::compute_cost);
+
+    py::class_<ai_eval::mcp::RateLimiter>(m, "RateLimiter")
+        .def(py::init<double>(), py::arg("requests_per_minute") = 60.0)
+        .def("allow_request", &ai_eval::mcp::RateLimiter::allow_request)
+        .def("reset", &ai_eval::mcp::RateLimiter::reset)
+        .def("requests_in_window", &ai_eval::mcp::RateLimiter::requests_in_window);
+
+    py::enum_<ai_eval::mcp::RoutingStrategy>(m, "RoutingStrategy")
+        .value("COST", ai_eval::mcp::RoutingStrategy::COST)
+        .value("QUALITY", ai_eval::mcp::RoutingStrategy::QUALITY)
+        .value("LATENCY", ai_eval::mcp::RoutingStrategy::LATENCY)
+        .value("BALANCED", ai_eval::mcp::RoutingStrategy::BALANCED);
+
+    py::class_<ai_eval::mcp::RoutingDecision>(m, "RoutingDecision")
+        .def(py::init<>())
+        .def_readwrite("provider_name", &ai_eval::mcp::RoutingDecision::provider_name)
+        .def_readwrite("strategy", &ai_eval::mcp::RoutingDecision::strategy)
+        .def_readwrite("estimated_cost_eur", &ai_eval::mcp::RoutingDecision::estimated_cost_eur)
+        .def_readwrite("estimated_latency_ms", &ai_eval::mcp::RoutingDecision::estimated_latency_ms)
+        .def_readwrite("quality_score", &ai_eval::mcp::RoutingDecision::quality_score);
+
+    py::class_<ai_eval::mcp::SmartRouter>(m, "SmartRouter")
+        .def(py::init<>())
+        .def("add_provider", &ai_eval::mcp::SmartRouter::add_provider)
+        .def("route", &ai_eval::mcp::SmartRouter::route, py::arg("messages"),
+             py::arg("strategy") = ai_eval::mcp::RoutingStrategy::BALANCED)
+        .def_property_readonly("provider_count", &ai_eval::mcp::SmartRouter::provider_count);
 }
