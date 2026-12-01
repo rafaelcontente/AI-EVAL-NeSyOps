@@ -3,7 +3,7 @@
 #include "../core/models.hpp"
 #include "../core/runner.hpp"
 #include <pybind11/chrono.h>
-#include <pybind11/functional.h> // <-- ADICIONADO: para std::function
+#include <pybind11/functional.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
@@ -70,4 +70,48 @@ PYBIND11_MODULE(_ai_eval_core, m) {
         .def_readonly("total_cases", &AggregateMetrics::total_cases);
 
     m.def("aggregate", &aggregate, "Agrega métricas de múltiplos resultados");
+    m.def("percentile", &percentile, "Calcula percentil de vetor de doubles", py::arg("values"),
+          py::arg("p"));
+
+    // M2 — Faithfulness
+    py::class_<FaithfulnessCalculator>(m, "FaithfulnessCalculator")
+        .def(py::init<>())
+        .def("compute", &FaithfulnessCalculator::compute, py::arg("response"), py::arg("context"));
+
+    // M2 — Answer Relevancy
+    py::class_<AnswerRelevancyCalculator>(m, "AnswerRelevancyCalculator")
+        .def(py::init<>())
+        .def("compute", &AnswerRelevancyCalculator::compute, py::arg("question"),
+             py::arg("response"));
+
+    // M2 — Toxicity
+    py::class_<ToxicityScorer::ToxicityResult>(m, "ToxicityResult")
+        .def(py::init<>())
+        .def_readwrite("score", &ToxicityScorer::ToxicityResult::score)
+        .def_readwrite("category", &ToxicityScorer::ToxicityResult::category)
+        .def_readwrite("is_safe", &ToxicityScorer::ToxicityResult::is_safe);
+
+    py::class_<ToxicityScorer>(m, "ToxicityScorer")
+        .def(py::init<>())
+        .def("score", &ToxicityScorer::score, py::arg("response"))
+        .def_readwrite("threshold", &ToxicityScorer::threshold);
+
+    // M2 — Cost
+    py::class_<TokenCount>(m, "TokenCount")
+        .def(py::init<>())
+        .def_readwrite("input_tokens", &TokenCount::input_tokens)
+        .def_readwrite("output_tokens", &TokenCount::output_tokens);
+
+    py::class_<CostModel>(m, "CostModel")
+        .def(py::init<>())
+        .def_readwrite("provider", &CostModel::provider)
+        .def_readwrite("input_price_per_1k_tokens", &CostModel::input_price_per_1k_tokens)
+        .def_readwrite("output_price_per_1k_tokens", &CostModel::output_price_per_1k_tokens)
+        .def("compute", &CostModel::compute, py::arg("tokens"));
+
+    py::class_<CostCalculator>(m, "CostCalculator")
+        .def(py::init<>())
+        .def("register_model", &CostCalculator::register_model, py::arg("model"))
+        .def("compute", &CostCalculator::compute, py::arg("provider"), py::arg("tokens"))
+        .def_property_readonly("models", &CostCalculator::models);
 }
