@@ -29,3 +29,6 @@ clean:
 	@rm -rf $(BUILD_DIR) __pycache__ .pytest_cache
 
 all: format lint build test regression
+
+serve:
+	@.venv/bin/python -m uvicorn ai_eval.api:app --reload --host 0.0.0.0 --port 8000

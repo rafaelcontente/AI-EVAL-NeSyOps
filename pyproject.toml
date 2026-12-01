@@ -5,7 +5,7 @@ requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "src/python"]
 addopts = "-ra --strict-markers"
 markers = ["regression: suite de regressão entre módulos"]
 asyncio_mode = "strict"
