@@ -6,6 +6,11 @@
 #include "../core/metrics.hpp"
 #include "../core/models.hpp"
 #include "../core/runner.hpp"
+#include "../core/supervision/audit_chain.hpp"
+#include "../core/supervision/compliance.hpp"
+#include "../core/supervision/drift.hpp"
+#include "../core/supervision/kill_switch.hpp"
+#include "../core/supervision/meta_cognition.hpp"
 #include "../core/symbolic/ontology.hpp"
 #include "../core/symbolic/rules.hpp"
 #include "../core/symbolic/verify.hpp"
@@ -269,4 +274,84 @@ PYBIND11_MODULE(_ai_eval_core, m) {
         .def_static("conformal_interval",
                     &ai_eval::symbolic::ConfidenceAssessor::conformal_interval, py::arg("point"),
                     py::arg("uncertainty"), py::arg("alpha") = 0.05);
+
+    // ========== M5: Supervision & NeSyOps ==========
+    py::enum_<ai_eval::supervision::DriftStatus>(m, "DriftStatus")
+        .value("STABLE", ai_eval::supervision::DriftStatus::STABLE)
+        .value("WARNING", ai_eval::supervision::DriftStatus::WARNING)
+        .value("CRITICAL", ai_eval::supervision::DriftStatus::CRITICAL);
+
+    py::class_<ai_eval::supervision::DriftReport>(m, "DriftReport")
+        .def(py::init<>())
+        .def_readwrite("status", &ai_eval::supervision::DriftReport::status)
+        .def_readwrite("embedding_drift", &ai_eval::supervision::DriftReport::embedding_drift)
+        .def_readwrite("data_drift", &ai_eval::supervision::DriftReport::data_drift)
+        .def_readwrite("explanation", &ai_eval::supervision::DriftReport::explanation);
+
+    py::class_<ai_eval::supervision::DriftDetector>(m, "DriftDetector")
+        .def(py::init<double, double>(), py::arg("embedding_threshold") = 0.1,
+             py::arg("data_threshold") = 0.2)
+        .def("set_baseline", &ai_eval::supervision::DriftDetector::set_baseline)
+        .def("detect", &ai_eval::supervision::DriftDetector::detect)
+        .def("reset", &ai_eval::supervision::DriftDetector::reset);
+
+    py::enum_<ai_eval::supervision::KillState>(m, "KillState")
+        .value("ARMED", ai_eval::supervision::KillState::ARMED)
+        .value("TRIGGERED", ai_eval::supervision::KillState::TRIGGERED)
+        .value("MANUAL_OVERRIDE", ai_eval::supervision::KillState::MANUAL_OVERRIDE);
+
+    py::class_<ai_eval::supervision::KillReport>(m, "KillReport")
+        .def(py::init<>())
+        .def_readwrite("state", &ai_eval::supervision::KillReport::state)
+        .def_readwrite("reason", &ai_eval::supervision::KillReport::reason);
+
+    py::class_<ai_eval::supervision::KillSwitch>(m, "KillSwitch")
+        .def(py::init<>())
+        .def("evaluate", &ai_eval::supervision::KillSwitch::evaluate)
+        .def("trigger_manual", &ai_eval::supervision::KillSwitch::trigger_manual)
+        .def("reset", &ai_eval::supervision::KillSwitch::reset);
+
+    py::class_<ai_eval::supervision::AuditChain>(m, "AuditChain")
+        .def(py::init<>())
+        .def("append", &ai_eval::supervision::AuditChain::append)
+        .def("verify_integrity", &ai_eval::supervision::AuditChain::verify_integrity)
+        .def("to_json", &ai_eval::supervision::AuditChain::to_json)
+        .def_property_readonly("size", &ai_eval::supervision::AuditChain::size);
+
+    py::enum_<ai_eval::supervision::RiskClass>(m, "RiskClass")
+        .value("UNACCEPTABLE", ai_eval::supervision::RiskClass::UNACCEPTABLE)
+        .value("HIGH", ai_eval::supervision::RiskClass::HIGH)
+        .value("LIMITED", ai_eval::supervision::RiskClass::LIMITED)
+        .value("MINIMAL", ai_eval::supervision::RiskClass::MINIMAL);
+
+    py::class_<ai_eval::supervision::ComplianceReport>(m, "ComplianceReport")
+        .def(py::init<>())
+        .def_readwrite("risk_class", &ai_eval::supervision::ComplianceReport::risk_class)
+        .def_readwrite("rgpd_compliant", &ai_eval::supervision::ComplianceReport::rgpd_compliant)
+        .def_readwrite("issues", &ai_eval::supervision::ComplianceReport::issues)
+        .def_readwrite("explanation", &ai_eval::supervision::ComplianceReport::explanation);
+
+    py::class_<ai_eval::supervision::ComplianceChecker>(m, "ComplianceChecker")
+        .def(py::init<>())
+        .def("check", &ai_eval::supervision::ComplianceChecker::check)
+        .def_static("classify_risk", &ai_eval::supervision::ComplianceChecker::classify_risk)
+        .def_static("contains_pii", &ai_eval::supervision::ComplianceChecker::contains_pii);
+
+    py::enum_<ai_eval::supervision::MetaState>(m, "MetaState")
+        .value("CONFIDENT", ai_eval::supervision::MetaState::CONFIDENT)
+        .value("UNCERTAIN", ai_eval::supervision::MetaState::UNCERTAIN)
+        .value("DONT_KNOW", ai_eval::supervision::MetaState::DONT_KNOW);
+
+    py::class_<ai_eval::supervision::MetaReport>(m, "MetaReport")
+        .def(py::init<>())
+        .def_readwrite("state", &ai_eval::supervision::MetaReport::state)
+        .def_readwrite("self_confidence", &ai_eval::supervision::MetaReport::self_confidence)
+        .def_readwrite("should_escalate", &ai_eval::supervision::MetaReport::should_escalate)
+        .def_readwrite("reason", &ai_eval::supervision::MetaReport::reason);
+
+    py::class_<ai_eval::supervision::MetaCognition>(m, "MetaCognition")
+        .def(py::init<double, double>(), py::arg("dont_know_threshold") = 0.3,
+             py::arg("escalate_threshold") = 0.6)
+        .def("assess", &ai_eval::supervision::MetaCognition::assess)
+        .def("dont_know", &ai_eval::supervision::MetaCognition::dont_know);
 }
