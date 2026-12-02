@@ -56,3 +56,10 @@ test-interaction-batteries:
 
 test-all-batteries:
 	@.venv/bin/python examples/run_all_batteries.py
+test-interaction:
+	@echo "Executando baterias de Interação e Interface..."
+	@PYTHONPATH=$(shell pwd)/src/python .venv/bin/python -m pytest tests/python/test_interaction_batteries.py -v
+
+test-all-batteries:
+	@echo "Executando todas as baterias..."
+	@PYTHONPATH=$(shell pwd)/src/python .venv/bin/python -m pytest tests/python/test_*_batteries.py -v
