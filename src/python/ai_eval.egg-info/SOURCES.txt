@@ -1,6 +1,7 @@
 pyproject.toml
 ./ai_eval/__init__.py
 ./ai_eval/api.py
+./ai_eval/cli.py
 ./ai_eval/config.py
 ./ai_eval/evaluator.py
 ./ai_eval/orchestrator.py
@@ -16,6 +17,7 @@ pyproject.toml
 ./ai_eval/llm/providers.py
 ai_eval/__init__.py
 ai_eval/api.py
+ai_eval/cli.py
 ai_eval/config.py
 ai_eval/evaluator.py
 ai_eval/orchestrator.py
@@ -27,6 +29,8 @@ ai_eval.egg-info/dependency_links.txt
 ai_eval.egg-info/entry_points.txt
 ai_eval.egg-info/requires.txt
 ai_eval.egg-info/top_level.txt
+ai_eval/cli/__init__.py
+ai_eval/cli/main.py
 ai_eval/interaction/__init__.py
 ai_eval/interaction/output_validator.py
 ai_eval/interaction/query_validator.py
