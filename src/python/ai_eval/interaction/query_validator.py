@@ -1,5 +1,7 @@
-"""Query validator for SQL/SPARQL generation tests."""
+"""Validates SQL/SPARQL queries and fixes common typos."""
+
 import re
+from typing import Optional, Set
 
 
 class QueryValidator:
@@ -10,16 +12,11 @@ class QueryValidator:
     rejecting dangerous operations.
     """
     
-    def __init__(self, allowed_keywords: set = None):
-        """Initialize validator with allowed SQL keywords.
-        
-        Args:
-            allowed_keywords: Set of allowed SQL keywords (defaults to SELECT only)
-        """
+    def __init__(self, allowed_keywords: Optional[Set[str]] = None):
         self.allowed_keywords = allowed_keywords or {"SELECT"}
         self.fixes_applied = []
     
-    def validate_and_fix(self, query: str) -> str:
+    def validate_and_fix(self, query: str) -> Optional[str]:
         """Validate query and attempt to fix common errors.
         
         Args:
@@ -29,9 +26,6 @@ class QueryValidator:
             Fixed query string if valid, None if invalid/unrecoverable
         """
         self.fixes_applied = []
-        
-        if not query or not query.strip():
-            return None
         
         query = query.strip()
         
@@ -46,14 +40,6 @@ class QueryValidator:
         
         if self._is_valid(fixed):
             return fixed
-        
-        # Try 3: Fix unbalanced parentheses
-        paren_fixed = self._fix_unbalanced_parentheses(fixed)
-        if paren_fixed != fixed:
-            self.fixes_applied.append("fixed_unbalanced_parentheses")
-        
-        if self._is_valid(paren_fixed):
-            return paren_fixed
         
         # Unrecoverable
         return None
@@ -99,26 +85,6 @@ class QueryValidator:
         result = re.sub(r'\bGROUPE\b', 'GROUP', result, flags=re.IGNORECASE)
         
         return result
-    
-    def _fix_unbalanced_parentheses(self, query: str) -> str:
-        """Fix unbalanced parentheses."""
-        open_count = query.count("(")
-        close_count = query.count(")")
-        
-        if open_count > close_count:
-            # Add missing closing parentheses
-            return query + ")" * (open_count - close_count)
-        elif close_count > open_count:
-            # Remove extra closing parentheses from the end
-            excess = close_count - open_count
-            # Find and remove excess closing parens from the end
-            result = query.rstrip()
-            for _ in range(excess):
-                if result.endswith(")"):
-                    result = result[:-1]
-            return result
-        
-        return query
     
     def get_fixes_applied(self) -> list:
         """Returns list of fixes that were applied to the last validated query."""

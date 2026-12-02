@@ -6,17 +6,22 @@ build-backend = "setuptools.build_meta"
 name = "ai-eval"
 version = "1.0.0"
 description = "Neuro-Symbolic Evaluation Framework for LLMs"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn>=0.32.0",
     "pydantic>=2.0.0",
 ]
 
+[project.scripts]
+ai-eval = "ai_eval.cli.main:main"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["ai_eval*"]
-namespaces = false
 
 [tool.setuptools.package-dir]
 "" = "."
+
+[project.scripts]
+ai-eval = "ai_eval.cli:main"

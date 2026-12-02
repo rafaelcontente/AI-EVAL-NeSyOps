@@ -5,8 +5,12 @@ from fastapi.responses import HTMLResponse, FileResponse
 from pydantic import BaseModel
 from typing import List, Optional
 import os, sys
+from .provider_router import ProviderRouter
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 from ai_eval.orchestrator import NeSyOrchestrator
+
+# Initialize provider router
+provider_router = ProviderRouter()
 
 app = FastAPI(title="AI EVAL NeSyOps", version="0.8.0")
 orch = NeSyOrchestrator()
@@ -61,3 +65,105 @@ def index():
         with open(ui_path) as f:
             return f.read()
     return "<h1>AI EVAL NeSyOps</h1><p>UI not found.</p>"
+
+
+@app.get("/api/providers")
+async def list_providers():
+    """List all configured LLM providers.
+    
+    Returns:
+        {
+            "available": ["openai", "anthropic", "ollama"],
+            "default": "openai",
+            "configured": {
+                "openai": {
+                    "type": "openai",
+                    "enabled": true,
+                    "model": "gpt-4"
+                },
+                ...
+            }
+        }
+    """
+    available = provider_router.list_available_providers()
+    configured = {}
+    
+    for name, provider in provider_router.config.providers.items():
+        configured[name] = {
+            "type": provider.type,
+            "enabled": provider.enabled,
+            "model": provider.model,
+            "base_url": provider.base_url,
+            "max_tokens": provider.max_tokens,
+            "temperature": provider.temperature,
+            "valid": provider.validate()
+        }
+    
+    return {
+        "available": available,
+        "default": provider_router.config.default_provider,
+        "fallback": provider_router.config.fallback_provider,
+        "configured": configured
+    }
+
+
+@app.post("/api/providers/{provider_name}/test")
+async def test_provider(provider_name: str):
+    """Test if a provider is working.
+    
+    Args:
+        provider_name: Provider to test (openai, anthropic, ollama)
+    
+    Returns:
+        {
+            "status": "success" | "error",
+            "provider": "openai",
+            "response": "Hello",
+            "response_time_ms": 1234.56
+        }
+    """
+    result = provider_router.test_provider(provider_name)
+    return result
+
+
+@app.post("/api/evaluate")
+async def evaluate_with_provider(
+    question: str,
+    context: list = None,
+    provider: str = None
+):
+    """Evaluate question using specified LLM provider.
+    
+    Args:
+        question: Question to answer
+        context: Optional context passages
+        provider: LLM provider to use (openai, anthropic, ollama)
+    
+    Returns:
+        {
+            "answer": "The answer is...",
+            "provider": "openai",
+            "metrics": {...}
+        }
+    """
+    # Generate answer using specified provider
+    if context:
+        answer = provider_router.generate_with_context(
+            question, context, provider
+        )
+    else:
+        answer = provider_router.generate(question, provider)
+    
+    # Evaluate with NeSyOps
+    orchestrator = NeSyOrchestrator()
+    result = orchestrator.evaluate(
+        question=question,
+        response=answer,
+        context=context or []
+    )
+    
+    return {
+        "answer": answer,
+        "provider": provider or provider_router.config.default_provider,
+        "metrics": result
+    }

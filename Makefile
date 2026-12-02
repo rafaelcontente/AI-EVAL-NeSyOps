@@ -30,8 +30,6 @@ clean:
 
 all: format lint build test regression
 
-serve:
-	@.venv/bin/python -m uvicorn ai_eval.api:app --reload --host 0.0.0.0 --port 8000
 
 test-data-batteries:
 	@.venv/bin/python examples/run_data_batteries.py
@@ -60,6 +58,6 @@ test-interaction:
 	@echo "Executando baterias de Interação e Interface..."
 	@PYTHONPATH=$(shell pwd)/src/python .venv/bin/python -m pytest tests/python/test_interaction_batteries.py -v
 
-test-all-batteries:
-	@echo "Executando todas as baterias..."
 	@PYTHONPATH=$(shell pwd)/src/python .venv/bin/python -m pytest tests/python/test_*_batteries.py -v
+serve:
+	@PYTHONPATH="$(CURDIR)/src/python" .venv/bin/python -m uvicorn ai_eval.api:app --reload --host 0.0.0.0 --port 8000
