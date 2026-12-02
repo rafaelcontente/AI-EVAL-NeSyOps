@@ -50,3 +50,9 @@ test-verification-batteries:
 
 test-explainability-batteries:
 	@.venv/bin/python examples/run_explainability_batteries.py
+
+test-interaction-batteries:
+	@.venv/bin/python examples/run_interaction_batteries.py
+
+test-all-batteries:
+	@.venv/bin/python examples/run_all_batteries.py
