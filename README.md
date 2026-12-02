@@ -1,5 +1,12 @@
 # 🧠 AI EVAL NeSyOps
 
+[![Tests](https://img.shields.io/badge/Tests-160_passed-brightgreen?style=flat-square&logo=pytest)](tests/)
+[![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![C++](https://img.shields.io/badge/C++-17-blue?style=flat-square&logo=c%2B%2B&logoColor=white)](https://isocpp.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square&logo=open-source-initiative&logoColor=white)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-lightgrey?style=flat-square)](#installation)
+
 <p align="center">
   <strong>Neuro-Symbolic AI Evaluation Framework</strong><br/>
   <em>C++20 hot path · Python orchestration · MCP multi-provider · Production-ready</em>
