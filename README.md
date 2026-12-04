@@ -15,7 +15,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Latency-0.12ms-00ff88?style=for-the-badge"/>
   <img src="https://img.shields.io/badge/Throughput-8.3k_req_s-ff6b35?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Tests-208_passing-22c55e?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Tests-225_passing-22c55e?style=for-the-badge"/>
   <img src="https://img.shields.io/badge/Warnings-Zero-059669?style=for-the-badge"/>
   <img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge"/>
 </p>
@@ -186,7 +186,7 @@ Open **http://localhost:8000** — the dashboard is live.
 | Python lint | clean | clean | ✅ Pass |
 | C++ format | clang-format | enforced | ✅ Pass |
 
-**208 tests · 100% passing · 0 warnings · 0 failures**
+**225 tests · 100% passing · 0 warnings · 0 failures**
 
 ---
 
