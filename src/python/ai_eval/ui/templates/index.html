@@ -18,13 +18,20 @@
                 <h2>Nova Avaliação</h2>
                 <form id="evalForm">
                     <div class="form-group">
+                        <label for="provider">LLM Provider:</label>
+                        <select id="provider" name="provider">
+                            <option value="">A carregar providers...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
                         <label for="question">Pergunta:</label>
                         <textarea id="question" name="question" rows="3" required></textarea>
                     </div>
 
                     <div class="form-group">
-                        <label for="response">Resposta:</label>
-                        <textarea id="response" name="response" rows="4" required></textarea>
+                        <label for="response">Resposta (opcional - deixar vazio para gerar com LLM):</label>
+                        <textarea id="response" name="response" rows="4"></textarea>
                     </div>
 
                     <div class="form-group">

@@ -6,13 +6,56 @@ class EvaluatorApp {
         this.resultsSection = document.getElementById('results');
         this.resultContent = document.getElementById('resultContent');
         this.historyList = document.getElementById('historyList');
+        this.providerSelect = document.getElementById('provider');
         
         this.init();
     }
     
-    init() {
+    async init() {
         this.form.addEventListener('submit', (e) => this.handleSubmit(e));
-        this.loadHistory();
+        await this.loadProviders();
+        await this.loadHistory();
+        
+        // Auto-refresh history every 5 seconds
+        setInterval(() => this.loadHistory(), 5000);
+    }
+    
+    async loadProviders() {
+        try {
+            const response = await fetch('/api/providers');
+            if (!response.ok) {
+                throw new Error('Failed to load providers');
+            }
+            
+            const data = await response.json();
+            this.providerSelect.innerHTML = '';
+            
+            // Add default option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Escolhe um provider...';
+            this.providerSelect.appendChild(defaultOption);
+            
+            // Add available providers
+            if (data.available && data.available.length > 0) {
+                data.available.forEach(providerName => {
+                    const provider = data.configured[providerName];
+                    if (provider && provider.enabled) {
+                        const option = document.createElement('option');
+                        option.value = providerName;
+                        option.textContent = `${providerName} (${provider.model})`;
+                        if (providerName === data.default) {
+                            option.selected = true;
+                        }
+                        this.providerSelect.appendChild(option);
+                    }
+                });
+            }
+            
+        } catch (error) {
+            this.providerSelect.innerHTML = '<option value="">Erro ao carregar providers</option>';
+            console.error('Error loading providers:', error);
+        }
     }
     
     async handleSubmit(e) {
@@ -21,9 +64,10 @@ class EvaluatorApp {
         const formData = new FormData(this.form);
         const data = {
             question: formData.get('question'),
-            response: formData.get('response'),
+            response: formData.get('response') || null,
             expected_answer: formData.get('expected') || null,
-            domain: formData.get('domain')
+            domain: formData.get('domain'),
+            provider: formData.get('provider') || null
         };
         
         // Show loading state
@@ -45,7 +89,7 @@ class EvaluatorApp {
             
             const result = await response.json();
             this.displayResult(result);
-            this.loadHistory();
+            await this.loadHistory();
             
         } catch (error) {
             this.resultContent.innerHTML = `
@@ -60,8 +104,9 @@ class EvaluatorApp {
     }
     
     displayResult(result) {
-        const verdict = result.verdict || 'UNKNOWN';
-        const confidence = result.confidence || 0;
+        const metrics = result.metrics || {};
+        const verdict = metrics.verdict || 'UNKNOWN';
+        const confidence = metrics.confidence || 0;
         const isApproved = verdict === 'APPROVED';
         
         const verdictClass = isApproved ? 'approved' : 'rejected';
@@ -74,21 +119,28 @@ class EvaluatorApp {
                     <span class="confidence">Confiança: ${(confidence * 100).toFixed(1)}%</span>
                 </div>
                 
+                <div class="result-info">
+                    <p><strong>Provider:</strong> ${result.provider || 'N/A'}</p>
+                    <p><strong>Pergunta:</strong> ${result.question || 'N/A'}</p>
+                    <p><strong>Resposta:</strong> ${result.answer || 'N/A'}</p>
+                    ${result.expected_answer ? `<p><strong>Esperado:</strong> ${result.expected_answer}</p>` : ''}
+                </div>
+                
                 <div class="result-metrics">
                     <div class="metric">
-                        <div class="metric-value">${result.semantic_score || 0}/10</div>
+                        <div class="metric-value">${metrics.semantic_score || 0}/10</div>
                         <div class="metric-label">Semântica</div>
                     </div>
                     <div class="metric">
-                        <div class="metric-value">${result.factual_score || 0}/10</div>
+                        <div class="metric-value">${metrics.factual_score || 0}/10</div>
                         <div class="metric-label">Factos</div>
                     </div>
                     <div class="metric">
-                        <div class="metric-value">${result.coherence_score || 0}/10</div>
+                        <div class="metric-value">${metrics.coherence_score || 0}/10</div>
                         <div class="metric-label">Coerência</div>
                     </div>
                     <div class="metric">
-                        <div class="metric-value">${result.grounding_score || 0}/10</div>
+                        <div class="metric-value">${metrics.grounding_score || 0}/10</div>
                         <div class="metric-label">Grounding</div>
                     </div>
                 </div>
