@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ai-eval": {
+      "command": "python",
+      "args": ["-m", "ai_eval.mcp.server"],
+      "cwd": "/Users/rafaelcontente/Desktop/AI EVAL"
+    }
+  }
+}
