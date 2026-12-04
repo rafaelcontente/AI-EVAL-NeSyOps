@@ -1,10 +1,29 @@
 """MCP Server implementation for AI EVAL"""
 import json
 from typing import Any
+from datetime import datetime
 from mcp.server import Server
 from mcp.types import Tool, TextContent
 
 from ..pipeline import NeSyPipeline
+
+# Global stats tracker
+mcp_stats = {
+    "total_calls": 0,
+    "calls_by_tool": {},
+    "last_call": None,
+    "started_at": datetime.now().isoformat()
+}
+
+def track_call(tool_name: str):
+    """Track MCP tool invocation"""
+    mcp_stats["total_calls"] += 1
+    mcp_stats["calls_by_tool"][tool_name] = mcp_stats["calls_by_tool"].get(tool_name, 0) + 1
+    mcp_stats["last_call"] = {
+        "tool": tool_name,
+        "timestamp": datetime.now().isoformat()
+    }
+
 
 # Create MCP server instance
 mcp_server = Server("ai-eval-nesyops")
@@ -111,6 +130,8 @@ async def list_tools() -> list[Tool]:
 @mcp_server.call_tool()
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     """Handle tool calls"""
+    
+    track_call(name)
     
     if name == "evaluate":
         result = pipeline.evaluate(

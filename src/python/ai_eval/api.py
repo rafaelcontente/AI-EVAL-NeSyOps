@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from typing import List, Optional
 import os, sys
 from .provider_router import ProviderRouter
+from .mcp.server import mcp_stats
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 from ai_eval.orchestrator import NeSyOrchestrator
 

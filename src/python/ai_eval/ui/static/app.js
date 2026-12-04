@@ -14,10 +14,12 @@ class EvaluatorApp {
     async init() {
         this.form.addEventListener('submit', (e) => this.handleSubmit(e));
         await this.loadProviders();
+        await this.loadMcpStats();
         await this.loadHistory();
         
         // Auto-refresh history every 5 seconds
         setInterval(() => this.loadHistory(), 5000);
+        setInterval(() => this.loadMcpStats(), 5000);
     }
     
     async loadProviders() {
@@ -149,6 +151,45 @@ class EvaluatorApp {
         
         // Scroll to results
         this.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    
+    async loadMcpStats() {
+        try {
+            const response = await fetch('/api/mcp-stats');
+            if (!response.ok) {
+                document.getElementById('mcpStats').innerHTML = '<p>Estatísticas não disponíveis</p>';
+                return;
+            }
+            
+            const stats = await response.json();
+            const callsByTool = stats.calls_by_tool || {};
+            
+            let toolsHtml = '';
+            for (const [tool, count] of Object.entries(callsByTool)) {
+                toolsHtml += `<div class="metric"><div class="metric-value">${count}</div><div class="metric-label">${tool}</div></div>`;
+            }
+            
+            if (!toolsHtml) {
+                toolsHtml = '<p>Sem chamadas registadas</p>';
+            }
+            
+            document.getElementById('mcpStats').innerHTML = `
+                <div class="result-metrics">
+                    <div class="metric">
+                        <div class="metric-value">${stats.total_calls || 0}</div>
+                        <div class="metric-label">Total Chamadas</div>
+                    </div>
+                    ${toolsHtml}
+                </div>
+                <p style="margin-top: 1rem; color: #a1a1aa; font-size: 0.875rem;">
+                    <strong>Servidor iniciado:</strong> ${stats.started_at ? new Date(stats.started_at).toLocaleString('pt-PT') : 'N/A'}
+                    ${stats.last_call ? ` | <strong>Última chamada:</strong> ${stats.last_call.tool} às ${new Date(stats.last_call.timestamp).toLocaleTimeString('pt-PT')}` : ''}
+                </p>
+            `;
+            
+        } catch (error) {
+            document.getElementById('mcpStats').innerHTML = '<p>Erro ao carregar estatísticas</p>';
+        }
     }
     
     async loadHistory() {
