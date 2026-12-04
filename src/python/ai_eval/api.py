@@ -21,6 +21,8 @@ class EvalRequest(BaseModel):
     context: List[str] = []
     expected_answer: Optional[str] = None
     domain: str = "general"
+    provider: Optional[str] = None
+    response: Optional[str] = None
 
 class HealthResponse(BaseModel):
     modules: int
@@ -35,12 +37,36 @@ def health():
 @app.post("/api/evaluate")
 def evaluate(req: EvalRequest):
     try:
-        return orch.evaluate(
+        # If response is provided, use it directly; otherwise generate via LLM
+        if req.response:
+            answer = req.response
+            provider_used = "manual"
+        else:
+            provider = req.provider or provider_router.config.default_provider
+            if req.context:
+                answer = provider_router.generate_with_context(
+                    req.question, req.context, provider
+                )
+            else:
+                answer = provider_router.generate(req.question, provider)
+            provider_used = provider
+        
+        # Evaluate with NeSyOps
+        metrics = orch.evaluate(
             question=req.question,
+            response=answer,
             context=req.context,
             expected_answer=req.expected_answer or "",
             domain=req.domain,
         )
+        
+        return {
+            "answer": answer,
+            "provider": provider_used,
+            "domain": req.domain,
+            "expected_answer": req.expected_answer,
+            "metrics": metrics
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -126,47 +152,3 @@ async def test_provider(provider_name: str):
     return result
 
 
-@app.post("/api/evaluate")
-async def evaluate_with_provider(
-    question: str,
-    context: list = None,
-    provider: str = None
-):
-    """Evaluate question using specified LLM provider.
-    
-    Args:
-        question: Question to answer
-        context: Optional context passages
-        provider: LLM provider to use (openai, anthropic, ollama)
-    
-    Returns:
-        {
-            "answer": "The answer is...",
-            "provider": "openai",
-            "metrics": {...}
-        }
-    """
-    # Generate answer using specified provider
-    if context:
-        answer = provider_router.generate_with_context(
-            question, context, provider
-        )
-    else:
-        answer = provider_router.generate(question, provider)
-    
-    # Evaluate with NeSyOps
-    orchestrator = NeSyOrchestrator()
-    result = orchestrator.evaluate(
-        question=question,
-        response=answer,
-        context=context or []
-    )
-    
-    return {
-        "answer": answer,
-        "provider": provider or provider_router.config.default_provider,
-        "metrics": result
-    }
-
-# Montar ficheiros estáticos
-app.mount("/static", StaticFiles(directory='src/python/ai_eval/ui/static'), name="static")
