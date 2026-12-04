@@ -205,6 +205,16 @@ Abre **http://localhost:8000** — o dashboard está ao vivo.
 
 ---
 
+## 🤖 MCP Server Integration
+
+AI EVAL provides an official Model Context Protocol (MCP) server for seamless integration with AI editors like Claude Desktop, Cursor, and VSCode.
+
+This allows you to use neuro-symbolic evaluation directly from your favorite AI coding assistant.
+
+See `src/python/ai_eval/mcp/README.md` for full configuration details and examples.
+
+---
+
 ## 🤝 Contributing
 
 1. **Fork** the repository
