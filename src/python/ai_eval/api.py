@@ -60,7 +60,7 @@ def compliance(use_case: str = "ai_evaluation", payload: str = "texto normal"):
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    ui_path = os.path.join(os.path.dirname(__file__), "../../../ui/index.html")
+    ui_path = os.path.join(os.path.dirname(__file__), "ui/templates/index.html")
     if os.path.exists(ui_path):
         with open(ui_path) as f:
             return f.read()
