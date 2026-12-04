@@ -154,3 +154,162 @@ class OllamaProvider:
         
         result = response.json()
         return result["response"].strip()
+
+
+class GoogleGeminiProvider:
+    """Google Gemini API provider."""
+    
+    def __init__(
+        self,
+        api_key: str,
+        model: str = "gemini-pro",
+        base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    ):
+        """Initialize Google Gemini provider.
+        
+        Args:
+            api_key: Google AI API key
+            model: Model name (gemini-pro, gemini-pro-vision)
+            base_url: API base URL
+        """
+        self.api_key = api_key
+        self.model = model
+        self.base_url = base_url
+    
+    def generate(self, prompt: str, max_tokens: int = 1000) -> str:
+        """Generate completion using Gemini API.
+        
+        Args:
+            prompt: Input prompt
+            max_tokens: Maximum tokens to generate
+            
+        Returns:
+            Generated text
+        """
+        url = f"{self.base_url}/models/{self.model}:generateContent?key={self.api_key}"
+        
+        headers = {
+            "Content-Type": "application/json"
+        }
+        
+        data = {
+            "contents": [{
+                "parts": [{"text": prompt}]
+            }],
+            "generationConfig": {
+                "maxOutputTokens": max_tokens,
+                "temperature": 0.7
+            }
+        }
+        
+        response = requests.post(url, headers=headers, json=data)
+        response.raise_for_status()
+        
+        result = response.json()
+        return result["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+
+class MistralProvider:
+    """Mistral AI API provider."""
+    
+    def __init__(
+        self,
+        api_key: str,
+        model: str = "mistral-large-latest",
+        base_url: str = "https://api.mistral.ai/v1"
+    ):
+        """Initialize Mistral provider.
+        
+        Args:
+            api_key: Mistral API key
+            model: Model name (mistral-large-latest, mistral-medium-latest)
+            base_url: API base URL
+        """
+        self.api_key = api_key
+        self.model = model
+        self.base_url = base_url
+    
+    def generate(self, prompt: str, max_tokens: int = 1000) -> str:
+        """Generate completion using Mistral API.
+        
+        Args:
+            prompt: Input prompt
+            max_tokens: Maximum tokens to generate
+            
+        Returns:
+            Generated text
+        """
+        url = f"{self.base_url}/chat/completions"
+        
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+        
+        data = {
+            "model": self.model,
+            "messages": [
+                {"role": "user", "content": prompt}
+            ],
+            "max_tokens": max_tokens,
+            "temperature": 0.7
+        }
+        
+        response = requests.post(url, headers=headers, json=data)
+        response.raise_for_status()
+        
+        result = response.json()
+        return result["choices"][0]["message"]["content"].strip()
+
+
+class GroqProvider:
+    """Groq API provider (ultra-fast inference)."""
+    
+    def __init__(
+        self,
+        api_key: str,
+        model: str = "mixtral-8x7b-32768",
+        base_url: str = "https://api.groq.com/openai/v1"
+    ):
+        """Initialize Groq provider.
+        
+        Args:
+            api_key: Groq API key
+            model: Model name (mixtral-8x7b-32768, llama2-70b-4096)
+            base_url: API base URL
+        """
+        self.api_key = api_key
+        self.model = model
+        self.base_url = base_url
+    
+    def generate(self, prompt: str, max_tokens: int = 1000) -> str:
+        """Generate completion using Groq API.
+        
+        Args:
+            prompt: Input prompt
+            max_tokens: Maximum tokens to generate
+            
+        Returns:
+            Generated text
+        """
+        url = f"{self.base_url}/chat/completions"
+        
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+        
+        data = {
+            "model": self.model,
+            "messages": [
+                {"role": "user", "content": prompt}
+            ],
+            "max_tokens": max_tokens,
+            "temperature": 0.7
+        }
+        
+        response = requests.post(url, headers=headers, json=data)
+        response.raise_for_status()
+        
+        result = response.json()
+        return result["choices"][0]["message"]["content"].strip()
