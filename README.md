@@ -131,6 +131,10 @@ Support for 6 major LLM providers with automatic fallback and load balancing:
 
 ## 🚀 Quick Start
 
+Escolhe a tua forma preferida de começar:
+
+### Opção 1: Instalação Manual (Recomendado para desenvolvimento)
+
     git clone https://github.com/rafaelcontente/AI-EVAL-NeSyOps.git
     cd AI-EVAL-NeSyOps
     python3 -m venv .venv && source .venv/bin/activate
@@ -139,9 +143,20 @@ Support for 6 major LLM providers with automatic fallback and load balancing:
     make all
     make serve
 
-Open **http://localhost:8000** — the dashboard is live.
+### Opção 2: Docker (Recomendado para produção)
 
----
+    git clone https://github.com/rafaelcontente/AI-EVAL-NeSyOps.git
+    cd AI-EVAL-NeSyOps
+    docker-compose up -d ai-eval-prod
+
+Para mais detalhes de deployment, vê o [DEPLOY.md](DEPLOY.md).
+
+### Opção 3: SDK Python
+
+    pip install ai-eval-nesyops
+
+Abre **http://localhost:8000** — o dashboard está ao vivo.
+
 
 ## 💡 Example — Full Pipeline
 
