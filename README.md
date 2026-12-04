@@ -1,6 +1,7 @@
 # 🧠 AI EVAL NeSyOps
 
 [![Tests](https://img.shields.io/badge/Tests-160_passed-brightgreen?style=flat-square&logo=pytest)](tests/)
+[![CI/CD](https://github.com/rafaelcontente/AI-EVAL-NeSyOps/actions/workflows/ci.yml/badge.svg)](https://github.com/rafaelcontente/AI-EVAL-NeSyOps/actions)
 [![Python](https://img.shields.io/badge/Python-3.8+-blue?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![C++](https://img.shields.io/badge/C++-17-blue?style=flat-square&logo=c%2B%2B&logoColor=white)](https://isocpp.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
