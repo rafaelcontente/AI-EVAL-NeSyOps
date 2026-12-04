@@ -167,3 +167,6 @@ async def evaluate_with_provider(
         "provider": provider or provider_router.config.default_provider,
         "metrics": result
     }
+
+# Montar ficheiros estáticos
+app.mount("/static", StaticFiles(directory='src/python/ai_eval/ui/static'), name="static")
