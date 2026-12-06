@@ -24,7 +24,7 @@ class QueryValidator:
         Returns:
             Fixed query string if valid, None if invalid/unrecoverable
         """
-        self.fixes_applied: list = []
+        self.fixes_applied = []
 
         query = query.strip()
 

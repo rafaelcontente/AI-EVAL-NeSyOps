@@ -24,7 +24,7 @@ class OutputValidator:
         Returns:
             Fixed output string if successful, None if unrecoverable
         """
-        self.fixes_applied: list = []
+        self.fixes_applied = []
 
         if self.expected_format == "json":
             return self._validate_json(output)
