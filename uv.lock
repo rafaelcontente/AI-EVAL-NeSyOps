@@ -59,6 +59,15 @@ observability = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "mypy" },
+    { name = "pip-audit" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "pytest-mock" },
+    { name = "ruff" },
+    { name = "types-pyyaml" },
     { name = "types-requests" },
 ]
 
@@ -97,7 +106,18 @@ requires-dist = [
 provides-extras = ["dev", "mcp", "observability"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "types-requests", specifier = ">=2.33.0.20261030" }]
+dev = [
+    { name = "mypy", specifier = ">=1.11.0" },
+    { name = "pip-audit", specifier = ">=2.8.0" },
+    { name = "pre-commit", specifier = ">=3.8.0" },
+    { name = "pytest", specifier = ">=8.2.0" },
+    { name = "pytest-asyncio", specifier = ">=0.23.0" },
+    { name = "pytest-cov", specifier = ">=5.0.0" },
+    { name = "pytest-mock", specifier = ">=3.14.0" },
+    { name = "ruff", specifier = ">=0.7.0" },
+    { name = "types-pyyaml" },
+    { name = "types-requests" },
+]
 
 [[package]]
 name = "annotated-types"
