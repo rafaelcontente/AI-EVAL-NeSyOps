@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.20)
 project(ai_eval_core LANGUAGES CXX)
 
+# Ensure all targets are compiled with -fPIC for shared library linking
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+# Ensure all targets are compiled with -fPIC for shared library linking
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
