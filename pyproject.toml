@@ -1,12 +1,122 @@
 [project]
 name = "ai-eval-nesyops"
 version = "0.1.0"
-requires-python = ">=3.10"
+description = "Neuro-Symbolic AI Evaluation Framework"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0,<0.116.0",
+    "uvicorn[standard]>=0.30.0,<0.31.0",
+    "pydantic>=2.9.0,<2.10.0",
+    "pydantic-settings>=2.6.0,<2.7.0",
+    "httpx>=0.27.0,<0.28.0",
+    "tenacity>=8.3.0,<9.0.0",
+    "pyyaml>=6.0.0,<6.1.0",
+    "python-dotenv>=1.0.1,<1.1.0",
+    "structlog>=24.4.0,<25.0.0",
+    "prometheus-client>=0.20.0,<0.21.0",
+    "typer>=0.12.0,<0.13.0",
+    "rich>=13.7.0,<14.0.0",
+    "openai>=1.40.0,<2.0.0",
+    "anthropic>=0.34.0,<0.35.0",
+    "google-generativeai>=0.8.0,<0.9.0",
+]
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0,<8.3.0",
+    "pytest-cov>=5.0.0,<6.0.0",
+    "pytest-asyncio>=0.23.0,<0.24.0",
+    "pytest-mock>=3.14.0,<4.0.0",
+    "ruff>=0.7.0,<0.8.0",
+    "mypy>=1.11.0,<1.12.0",
+    "pre-commit>=3.8.0,<4.0.0",
+    "pip-audit>=2.8.0,<3.0.0",
+    "types-PyYAML",
+    "types-requests",
+]
+mcp = [
+    "mcp>=1.0.0,<2.0.0",
+]
+observability = [
+    "opentelemetry-api>=1.27.0,<1.28.0",
+    "opentelemetry-sdk>=1.27.0,<1.28.0",
+    "opentelemetry-exporter-otlp>=1.27.0,<1.28.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel", "scikit-build-core>=0.9"]
+build-backend = "scikit_build_core.build"
+
+[tool.setuptools.packages.find]
+where = ["src/python"]
+include = ["ai_eval*"]
+
+# --- RUFF ---
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src/python", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "ARG", "ERA", "PTH", "T20", "S", "A", "DTZ", "PT", "RSE", "RET", "PL", "TRY", "NPY", "PGH", "TID", "FIX"]
+ignore = ["S101", "S104", "PLR0913", "PLR0915", "PLR2004"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ai_eval"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S106", "ARG"]
+"scripts/**/*.py" = ["T20"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# --- MYPY ---
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+strict_equality = true
+exclude = ["tests/", "build/", "src/cpp/", "scripts/"]
+
+# --- PYTEST ---
 [tool.pytest.ini_options]
+asyncio_mode = "auto"
 testpaths = ["tests"]
-pythonpath = ["src", "src/python"]
-addopts = "-ra --strict-markers"
-markers = ["regression: suite de regressão entre módulos"]
-asyncio_mode = "strict"
-asyncio_default_fixture_loop_scope = "function"
+python_files = ["test_*.py", "*_test.py"]
+python_functions = ["test_*"]
+addopts = """
+    -ra
+    -q
+    --strict-markers
+    --cov=src/python/ai_eval
+    --cov-report=term-missing
+    --cov-report=xml
+    --cov-fail-under=80
+"""
+markers = [
+    "integration: marca testes de integração (requer API keys)",
+    "slow: marca testes lentos (>30s)",
+    "regression: suite de regressão entre módulos",
+]
+
+# --- COVERAGE ---
+[tool.coverage.run]
+source = ["src/python/ai_eval"]
+omit = ["tests/*", "*/__pycache__/*", "*/conftest.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
