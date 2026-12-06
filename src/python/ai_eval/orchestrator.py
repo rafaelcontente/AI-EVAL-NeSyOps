@@ -10,7 +10,7 @@ import _ai_eval_core as core
 class NeSyOrchestrator:
     """Pipeline completo: Percepção → Conhecimento → Raciocínio → Supervisão."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         # M1: Core
         self.runner = core.TestRunner(lambda p: "mock", "mock")
 
@@ -45,7 +45,13 @@ class NeSyOrchestrator:
         self.report_builder = core.ReportBuilder()
         self.template = core.TemplateEngine()
 
-    def evaluate(self, question, context, expected_answer, domain="general"):
+    def evaluate(
+        self,
+        question: str,
+        context: str,
+        expected_answer: str,
+        domain: str = "general",
+    ) -> dict:
         """Pipeline completo de avaliação."""
         # Via 1: Percepção (M1 + M2)
         tc = core.TestCase()
@@ -84,7 +90,7 @@ class NeSyOrchestrator:
             "audit_id": self.audit_chain.size,
         }
 
-    def health(self):
+    def health(self) -> dict:
         return {
             "modules": 7,
             "audit_entries": self.audit_chain.size,

@@ -56,7 +56,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
             for r in results:
                 f.write(json.dumps(r.to_dict()) + "\n")
     else:
-        for r in results:
+        for _r in results:
             pass
 
     # Summary

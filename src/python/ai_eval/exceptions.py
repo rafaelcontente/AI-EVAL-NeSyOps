@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from typing import Any
+
 
 class NeSyOpsError(Exception):
     message: str = "AI-EVAL-NeSyOps error"
 
-    def __init__(self, detail: str = "", **kwargs) -> None:
+    def __init__(self, detail: str = "", **kwargs: Any) -> None:
         self.detail = detail
         self.context = kwargs
         super().__init__(f"{self.message}: {detail}" if detail else self.message)

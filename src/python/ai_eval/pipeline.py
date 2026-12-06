@@ -133,7 +133,7 @@ class NeSyPipeline:
         s2.add_metric("rgpd_compliant", str(comp.rgpd_compliant))
         report.add_section(s2)
 
-        return report.to_markdown()
+        return report.to_text()  # type: ignore[no-any-return]
 
     def health(self) -> dict:
         """Estado de saúde do pipeline."""

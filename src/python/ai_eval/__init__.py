@@ -25,7 +25,7 @@ if _build_dir not in _sys.path and _os.path.isdir(_build_dir):
 __version__ = "1.0.0"
 __author__ = "Rafael Contente"
 
-from .evaluator import (
+from .evaluator import (  # noqa: E402
     EvaluationFlagged,
     EvaluationResult,
     EvaluationSession,
@@ -33,8 +33,8 @@ from .evaluator import (
     evaluate,
     evaluation_session,
 )
-from .orchestrator import NeSyOrchestrator
-from .pipeline import NeSyPipeline
+from .orchestrator import NeSyOrchestrator  # noqa: E402
+from .pipeline import NeSyPipeline  # noqa: E402
 
 __all__ = [
     # SDK (public)

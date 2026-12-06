@@ -67,10 +67,10 @@ class ValidationEngine:
             issues=all_issues,
         )
 
-    def add_validator(self, validator: BaseValidator):
+    def add_validator(self, validator: BaseValidator) -> None:
         """Adiciona um validador"""
         self.validators.append(validator)
 
-    def remove_validator(self, validator_type: type):
+    def remove_validator(self, validator_type: type) -> None:
         """Remove validadores de um tipo específico"""
         self.validators = [v for v in self.validators if not isinstance(v, validator_type)]

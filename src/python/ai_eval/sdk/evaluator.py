@@ -151,9 +151,9 @@ class Evaluator:
 
         return report
 
-    def clear(self):
+    def clear(self) -> None:
         """Limpa resultados armazenados"""
         self.results = []
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Evaluator(results={len(self.results)})"

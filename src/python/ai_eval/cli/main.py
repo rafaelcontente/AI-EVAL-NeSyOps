@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ver.set_defaults(func=cmd_version)
 
     args = parser.parse_args(argv)
-    return args.func(args)
+    return args.func(args)  # type: ignore[no-any-return]
 
 
 if __name__ == "__main__":

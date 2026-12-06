@@ -140,7 +140,7 @@ class AIConfig:
             fallback_provider="ollama",  # Fallback to local Ollama
         )
 
-    def save(self, path: str):
+    def save(self, path: str) -> None:
         """Save config to JSON file."""
         data = {
             "providers": {
