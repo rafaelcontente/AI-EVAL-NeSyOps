@@ -86,7 +86,6 @@ class ReportGenerator:
         return json.dumps(data, indent=2, ensure_ascii=False)
 
     def _generate_html(self) -> str:
-
         """Gera relatório em HTML"""
         passed = sum(1 for r in self.results if r.passed)
         failed = sum(1 for r in self.results if r.failed)
@@ -126,7 +125,6 @@ class ReportGenerator:
             if result.issues:
                 issues_str = ", ".join(result.issues)
                 issues_html = f"<p><strong>Issues:</strong> {issues_str}</p>"
-
 
             html += f"""
     <div class="result {result.verdict}">
