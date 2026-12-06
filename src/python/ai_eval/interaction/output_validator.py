@@ -13,7 +13,7 @@ class OutputValidator:
 
     def __init__(self, expected_format: str = "json"):
         self.expected_format = expected_format
-        self.fixes_applied = []
+        self.fixes_applied: list = []
 
     def validate_and_fix(self, output: str) -> str | None:
         """Validate output and attempt to fix common errors.
@@ -24,7 +24,7 @@ class OutputValidator:
         Returns:
             Fixed output string if successful, None if unrecoverable
         """
-        self.fixes_applied = []
+        self.fixes_applied: list = []
 
         if self.expected_format == "json":
             return self._validate_json(output)

@@ -13,7 +13,7 @@ class QueryValidator:
 
     def __init__(self, allowed_keywords: set[str] | None = None):
         self.allowed_keywords = allowed_keywords or {"SELECT"}
-        self.fixes_applied = []
+        self.fixes_applied: list = []
 
     def validate_and_fix(self, query: str) -> str | None:
         """Validate query and attempt to fix common errors.
@@ -24,7 +24,7 @@ class QueryValidator:
         Returns:
             Fixed query string if valid, None if invalid/unrecoverable
         """
-        self.fixes_applied = []
+        self.fixes_applied: list = []
 
         query = query.strip()
 
