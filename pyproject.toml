@@ -41,7 +41,7 @@ mcp = [
 ]
 observability = [
     "opentelemetry-api>=1.27.0,<1.28.0",
-    "opentelemetry-sdk>=1.27.0,<1.28.0",
+    "opentelemetry-sdk>=1.27.0,<1.46.0",
     "opentelemetry-exporter-otlp>=1.27.0,<1.28.0",
 ]
 
