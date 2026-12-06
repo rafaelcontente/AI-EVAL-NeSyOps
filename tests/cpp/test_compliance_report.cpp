@@ -1,6 +1,6 @@
-#include <string>
 #include "core/reporting/compliance_report.hpp"
 #include <gtest/gtest.h>
+#include <string>
 
 using namespace ai_eval::reporting;
 using namespace ai_eval::supervision;

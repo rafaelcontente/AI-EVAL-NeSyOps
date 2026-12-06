@@ -1,6 +1,6 @@
-#include <stdexcept>
 #include "core/mcp/config.hpp"
 #include <gtest/gtest.h>
+#include <stdexcept>
 
 using namespace ai_eval::mcp;
 

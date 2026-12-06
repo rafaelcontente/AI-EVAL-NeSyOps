@@ -1,6 +1,6 @@
-#include <vector>
 #include "core/data/golden.hpp"
 #include <gtest/gtest.h>
+#include <vector>
 
 using namespace ai_eval::data;
 

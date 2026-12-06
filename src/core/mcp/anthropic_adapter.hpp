@@ -1,9 +1,8 @@
 #pragma once
-#include <string>
-#include <vector>
 #include "config.hpp"
 #include "provider.hpp"
 #include <string>
+#include <vector>
 
 namespace ai_eval {
 namespace mcp {

@@ -1,8 +1,7 @@
-#include <stdexcept>
-#include <string>
-#include <stdexcept>
 #include "config.hpp"
 #include <cstdlib>
+#include <stdexcept>
+#include <string>
 
 namespace ai_eval {
 namespace mcp {

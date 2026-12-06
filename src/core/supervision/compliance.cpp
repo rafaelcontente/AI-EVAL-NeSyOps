@@ -1,6 +1,6 @@
-#include <string>
 #include "compliance.hpp"
 #include <algorithm>
+#include <string>
 
 namespace ai_eval {
 namespace supervision {

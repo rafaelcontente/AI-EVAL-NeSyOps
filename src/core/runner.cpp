@@ -1,11 +1,9 @@
-#include <algorithm>
-#include <chrono>
-#include <string>
-#include <vector>
 #include "runner.hpp"
 #include <algorithm>
 #include <chrono>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace ai_eval {
 

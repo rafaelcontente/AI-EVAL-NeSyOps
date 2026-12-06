@@ -1,6 +1,6 @@
-#include <string>
 #include "core/reporting/model_card.hpp"
 #include <gtest/gtest.h>
+#include <string>
 
 using namespace ai_eval::reporting;
 

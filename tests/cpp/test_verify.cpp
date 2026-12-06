@@ -1,6 +1,6 @@
-#include <vector>
 #include "core/symbolic/verify.hpp"
 #include <gtest/gtest.h>
+#include <vector>
 
 using namespace ai_eval::symbolic;
 

@@ -1,8 +1,7 @@
 #pragma once
-#include <string>
-#include <vector>
 #include "ontology.hpp"
 #include "rules.hpp"
+#include <string>
 #include <vector>
 
 namespace ai_eval {

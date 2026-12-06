@@ -1,6 +1,6 @@
-#include <vector>
 #include "drift.hpp"
 #include <algorithm>
+#include <vector>
 
 namespace ai_eval {
 namespace supervision {

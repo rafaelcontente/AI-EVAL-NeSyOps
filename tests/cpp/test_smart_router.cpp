@@ -1,9 +1,9 @@
-#include <memory>
-#include <stdexcept>
-#include <vector>
 #include "core/mcp/provider.hpp"
 #include "core/mcp/smart_router.hpp"
 #include <gtest/gtest.h>
+#include <memory>
+#include <stdexcept>
+#include <vector>
 
 using namespace ai_eval::mcp;
 

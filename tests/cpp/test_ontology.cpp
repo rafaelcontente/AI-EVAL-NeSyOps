@@ -1,6 +1,6 @@
-#include <string>
 #include "core/symbolic/ontology.hpp"
 #include <gtest/gtest.h>
+#include <string>
 
 using namespace ai_eval::symbolic;
 

@@ -1,7 +1,6 @@
-#include <sstream>
-#include <string>
 #include "model_card.hpp"
 #include <sstream>
+#include <string>
 
 namespace ai_eval {
 namespace reporting {

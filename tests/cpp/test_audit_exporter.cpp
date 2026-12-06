@@ -1,6 +1,6 @@
-#include <string>
 #include "core/reporting/audit_exporter.hpp"
 #include <gtest/gtest.h>
+#include <string>
 
 using namespace ai_eval::reporting;
 using namespace ai_eval::supervision;

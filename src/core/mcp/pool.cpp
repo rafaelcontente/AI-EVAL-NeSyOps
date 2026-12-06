@@ -1,6 +1,6 @@
+#include "pool.hpp"
 #include <memory>
 #include <mutex>
-#include "pool.hpp"
 
 namespace ai_eval {
 namespace mcp {

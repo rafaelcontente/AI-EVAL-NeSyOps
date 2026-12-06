@@ -1,7 +1,7 @@
-#include <string>
-#include <unordered_map>
 #include "template.hpp"
 #include <sstream>
+#include <string>
+#include <unordered_map>
 
 namespace ai_eval {
 namespace reporting {

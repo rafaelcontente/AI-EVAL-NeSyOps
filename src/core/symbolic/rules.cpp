@@ -1,8 +1,7 @@
+#include "rules.hpp"
 #include <algorithm>
 #include <string>
 #include <vector>
-#include "rules.hpp"
-#include <algorithm>
 
 namespace ai_eval {
 namespace symbolic {

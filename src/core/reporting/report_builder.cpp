@@ -1,7 +1,6 @@
-#include <sstream>
-#include <string>
 #include "report_builder.hpp"
 #include <sstream>
+#include <string>
 
 namespace ai_eval {
 namespace reporting {

@@ -1,6 +1,6 @@
-#include <string>
 #include "core/audit.hpp"
 #include <gtest/gtest.h>
+#include <string>
 
 using namespace ai_eval;
 

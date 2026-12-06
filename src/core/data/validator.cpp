@@ -1,7 +1,7 @@
-#include <string>
-#include <vector>
 #include "validator.hpp"
 #include <algorithm>
+#include <string>
+#include <vector>
 
 namespace ai_eval {
 namespace data {

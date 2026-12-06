@@ -1,5 +1,3 @@
-#include <memory>
-#include <string>
 #include "../core/audit.hpp"
 #include "../core/data/generator.hpp"
 #include "../core/data/golden.hpp"
@@ -28,10 +26,12 @@
 #include "../core/symbolic/ontology.hpp"
 #include "../core/symbolic/rules.hpp"
 #include "../core/symbolic/verify.hpp"
+#include <memory>
 #include <pybind11/chrono.h>
 #include <pybind11/functional.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include <string>
 
 namespace py = pybind11;
 using namespace ai_eval;

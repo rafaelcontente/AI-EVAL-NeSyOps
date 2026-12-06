@@ -1,7 +1,7 @@
-#include <string>
-#include <vector>
 #include "verify.hpp"
 #include <algorithm>
+#include <string>
+#include <vector>
 
 namespace ai_eval {
 namespace symbolic {

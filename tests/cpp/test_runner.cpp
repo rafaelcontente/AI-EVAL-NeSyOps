@@ -1,7 +1,7 @@
-#include <stdexcept>
-#include <string>
 #include "core/runner.hpp"
 #include <gtest/gtest.h>
+#include <stdexcept>
+#include <string>
 
 using namespace ai_eval;
 

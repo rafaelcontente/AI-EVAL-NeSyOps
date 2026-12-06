@@ -1,8 +1,8 @@
-#include <stdexcept>
-#include <string>
 #include "core/mcp/client.hpp"
 #include <cstdlib>
 #include <gtest/gtest.h>
+#include <stdexcept>
+#include <string>
 
 using namespace ai_eval::mcp;
 
@@ -11,7 +11,8 @@ TEST(MCPClientManager, RegisterProvider) {
     MCPConfig config;
     config.provider_name = "openai";
     config.endpoint = "https://api.openai.com";
-    config.api_key = std::getenv("MCP_TEST_API_KEY") ? std::string(std::getenv("MCP_TEST_API_KEY")) : std::string("test-key-local");
+    config.api_key = std::getenv("MCP_TEST_API_KEY") ? std::string(std::getenv("MCP_TEST_API_KEY"))
+                                                     : std::string("test-key-local");
     manager.register_provider(config);
     EXPECT_EQ(manager.total_connections(), 1u);
 }

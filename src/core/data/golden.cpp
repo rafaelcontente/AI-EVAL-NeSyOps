@@ -1,14 +1,13 @@
-#include <set>
-#include <sstream>
-#include <string>
-#include <vector>
 #include "golden.hpp"
 #include <algorithm>
 #include <iomanip>
 #include <numeric>
 #include <openssl/sha.h>
 #include <random>
+#include <set>
 #include <sstream>
+#include <string>
+#include <vector>
 
 namespace ai_eval {
 namespace data {

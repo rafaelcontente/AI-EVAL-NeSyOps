@@ -1,5 +1,4 @@
 #pragma once
-#include <string>
 #include "../audit.hpp"
 #include "../supervision/audit_chain.hpp"
 #include <string>

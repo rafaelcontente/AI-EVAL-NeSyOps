@@ -1,5 +1,5 @@
-#include <string>
 #include "token_counter.hpp"
+#include <string>
 
 namespace ai_eval {
 namespace mcp {

@@ -1,7 +1,7 @@
-#include <string>
-#include <vector>
 #include "generator.hpp"
 #include <sstream>
+#include <string>
+#include <vector>
 
 namespace ai_eval {
 namespace data {

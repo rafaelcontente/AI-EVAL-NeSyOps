@@ -1,6 +1,6 @@
+#include "kill_switch.hpp"
 #include <string>
 #include <vector>
-#include "kill_switch.hpp"
 
 namespace ai_eval {
 namespace supervision {

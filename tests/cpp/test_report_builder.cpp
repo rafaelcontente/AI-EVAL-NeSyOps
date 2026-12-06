@@ -1,6 +1,6 @@
-#include <string>
 #include "core/reporting/report_builder.hpp"
 #include <gtest/gtest.h>
+#include <string>
 
 using namespace ai_eval::reporting;
 

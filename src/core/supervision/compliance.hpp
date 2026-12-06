@@ -1,8 +1,6 @@
 #pragma once
 #include <string>
 #include <vector>
-#include <string>
-#include <vector>
 
 namespace ai_eval {
 namespace supervision {
