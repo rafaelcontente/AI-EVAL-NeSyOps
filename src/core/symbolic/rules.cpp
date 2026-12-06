@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <string>
+#include <vector>
 #include "rules.hpp"
 #include <algorithm>
 

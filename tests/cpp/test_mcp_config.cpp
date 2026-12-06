@@ -1,3 +1,4 @@
+#include <stdexcept>
 #include "core/mcp/config.hpp"
 #include <gtest/gtest.h>
 

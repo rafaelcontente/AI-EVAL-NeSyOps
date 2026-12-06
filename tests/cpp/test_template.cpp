@@ -1,3 +1,5 @@
+#include <string>
+#include <unordered_map>
 #include "core/reporting/template.hpp"
 #include <gtest/gtest.h>
 

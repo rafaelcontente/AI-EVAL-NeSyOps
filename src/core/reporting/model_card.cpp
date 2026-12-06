@@ -1,3 +1,5 @@
+#include <sstream>
+#include <string>
 #include "model_card.hpp"
 #include <sstream>
 

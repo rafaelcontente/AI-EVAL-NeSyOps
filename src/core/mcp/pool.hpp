@@ -1,4 +1,8 @@
 #pragma once
+#include <condition_variable>
+#include <memory>
+#include <mutex>
+#include <vector>
 #include "client.hpp"
 #include <condition_variable>
 #include <queue>

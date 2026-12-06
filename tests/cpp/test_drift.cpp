@@ -1,3 +1,5 @@
+#include <string>
+#include <vector>
 #include "core/supervision/drift.hpp"
 #include <gtest/gtest.h>
 

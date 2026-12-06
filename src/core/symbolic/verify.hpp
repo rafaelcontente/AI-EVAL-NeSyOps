@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include <vector>
 #include "ontology.hpp"
 #include "rules.hpp"
 #include <vector>

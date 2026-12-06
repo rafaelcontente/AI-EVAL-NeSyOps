@@ -1,3 +1,5 @@
+#include <sstream>
+#include <string>
 #include "report_builder.hpp"
 #include <sstream>
 

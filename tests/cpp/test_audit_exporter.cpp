@@ -1,3 +1,4 @@
+#include <string>
 #include "core/reporting/audit_exporter.hpp"
 #include <gtest/gtest.h>
 

@@ -1,3 +1,4 @@
+#include <string>
 #include "token_counter.hpp"
 
 namespace ai_eval {

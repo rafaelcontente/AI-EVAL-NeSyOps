@@ -1,3 +1,5 @@
+#include <memory>
+#include <string>
 #include "../core/audit.hpp"
 #include "../core/data/generator.hpp"
 #include "../core/data/golden.hpp"

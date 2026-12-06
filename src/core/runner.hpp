@@ -1,4 +1,7 @@
 #pragma once
+#include <functional>
+#include <string>
+#include <vector>
 #include "audit.hpp"
 #include "models.hpp"
 #include <functional>

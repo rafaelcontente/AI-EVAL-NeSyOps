@@ -1,3 +1,4 @@
+#include <string>
 #include "core/symbolic/rules.hpp"
 #include <gtest/gtest.h>
 

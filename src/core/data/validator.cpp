@@ -1,3 +1,5 @@
+#include <string>
+#include <vector>
 #include "validator.hpp"
 #include <algorithm>
 

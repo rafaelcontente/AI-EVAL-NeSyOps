@@ -1,3 +1,4 @@
+#include <vector>
 #include "core/symbolic/verify.hpp"
 #include <gtest/gtest.h>
 

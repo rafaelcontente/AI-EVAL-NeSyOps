@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <string>
 #include "core/mcp/client.hpp"
 #include <cstdlib>
 #include <gtest/gtest.h>

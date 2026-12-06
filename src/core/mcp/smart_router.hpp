@@ -1,4 +1,7 @@
 #pragma once
+#include <memory>
+#include <string>
+#include <vector>
 #include "provider.hpp"
 #include <memory>
 #include <string>

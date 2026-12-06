@@ -1,3 +1,8 @@
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
 #include "google_adapter.hpp"
 #include "http_client.hpp"
 #include <sstream>

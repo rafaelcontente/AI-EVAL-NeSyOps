@@ -1,3 +1,6 @@
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
 #include "http_client.hpp"
 #include <curl/curl.h>
 #include <sstream>

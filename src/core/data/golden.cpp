@@ -1,3 +1,7 @@
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
 #include "golden.hpp"
 #include <algorithm>
 #include <iomanip>

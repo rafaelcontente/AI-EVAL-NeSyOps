@@ -1,3 +1,4 @@
+#include <string>
 #include "core/symbolic/ontology.hpp"
 #include <gtest/gtest.h>
 

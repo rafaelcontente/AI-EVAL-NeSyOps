@@ -1,3 +1,5 @@
+#include <string>
+#include <unordered_set>
 #include "ontology.hpp"
 
 namespace ai_eval {

@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include <vector>
 #include "../supervision/audit_chain.hpp"
 #include "../supervision/compliance.hpp"
 #include <string>

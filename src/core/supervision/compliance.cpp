@@ -1,3 +1,4 @@
+#include <string>
 #include "compliance.hpp"
 #include <algorithm>
 

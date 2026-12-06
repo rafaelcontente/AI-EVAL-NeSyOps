@@ -1,3 +1,4 @@
+#include <string>
 #include "core/reporting/compliance_report.hpp"
 #include <gtest/gtest.h>
 

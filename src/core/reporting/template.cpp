@@ -1,3 +1,5 @@
+#include <string>
+#include <unordered_map>
 #include "template.hpp"
 #include <sstream>
 

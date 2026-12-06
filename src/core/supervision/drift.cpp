@@ -1,3 +1,4 @@
+#include <vector>
 #include "drift.hpp"
 #include <algorithm>
 

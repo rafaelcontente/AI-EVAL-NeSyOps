@@ -1,3 +1,6 @@
+#include <chrono>
+#include <sstream>
+#include <string>
 #include "compliance_report.hpp"
 #include <ctime>
 #include <iomanip>

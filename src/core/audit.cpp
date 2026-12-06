@@ -1,3 +1,7 @@
+#include <chrono>
+#include <set>
+#include <sstream>
+#include <string>
 #include "audit.hpp"
 #include <iomanip>
 #include <openssl/sha.h>

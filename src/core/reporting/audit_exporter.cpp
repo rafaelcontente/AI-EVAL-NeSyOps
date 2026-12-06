@@ -1,3 +1,6 @@
+#include <set>
+#include <sstream>
+#include <string>
 #include "audit_exporter.hpp"
 #include <iomanip>
 #include <openssl/sha.h>

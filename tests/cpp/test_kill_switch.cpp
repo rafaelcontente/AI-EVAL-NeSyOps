@@ -1,3 +1,4 @@
+#include <string>
 #include "core/supervision/kill_switch.hpp"
 #include <gtest/gtest.h>
 

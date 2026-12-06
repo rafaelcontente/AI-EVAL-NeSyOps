@@ -1,3 +1,6 @@
+#include <memory>
+#include <stdexcept>
+#include <vector>
 #include "smart_router.hpp"
 #include <limits>
 

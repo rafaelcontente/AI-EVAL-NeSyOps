@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include <vector>
 #include <cmath>
 #include <numeric>
 #include <string>

@@ -1,3 +1,6 @@
+#include <memory>
+#include <stdexcept>
+#include <vector>
 #include "core/mcp/provider.hpp"
 #include "core/mcp/smart_router.hpp"
 #include <gtest/gtest.h>

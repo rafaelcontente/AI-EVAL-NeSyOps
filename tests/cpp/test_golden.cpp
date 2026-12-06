@@ -1,3 +1,4 @@
+#include <vector>
 #include "core/data/golden.hpp"
 #include <gtest/gtest.h>
 

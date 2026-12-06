@@ -1,3 +1,4 @@
+#include <string>
 #include "core/reporting/report_builder.hpp"
 #include <gtest/gtest.h>
 

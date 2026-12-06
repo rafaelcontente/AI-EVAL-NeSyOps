@@ -1,3 +1,7 @@
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
 #include "core/mcp/fallback.hpp"
 #include <gtest/gtest.h>
 
