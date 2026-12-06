@@ -46,4 +46,3 @@ logs/
 *.sqlite
 
 # uv
-uv.lock
