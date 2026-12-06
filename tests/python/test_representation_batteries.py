@@ -70,9 +70,9 @@ def test_battery_r1_ontological_consistency():
     valid, invalid = make_triples()
     # Triplas válidas (a nível de classes) devem passar
     for s, p, o in valid:
-        assert ont.validate_triple(s, p, o), (
-            f"Triplo válido rejeitado: {(s, p, o)} | last_error={ont.last_error()}"
-        )
+        assert ont.validate_triple(
+            s, p, o
+        ), f"Triplo válido rejeitado: {(s, p, o)} | last_error={ont.last_error()}"
     # Triplas inválidas devem falhar
     for s, p, o in invalid:
         assert not ont.validate_triple(s, p, o), f"Triplo inválido aceite: {(s, p, o)}"
@@ -171,9 +171,9 @@ def test_battery_r5_embeddings():
     dist = math.sqrt((centroid_a[0] - centroid_b[0]) ** 2 + (centroid_a[1] - centroid_b[1]) ** 2)
     # Critério: distância > 3× o desvio intra-cluster (separação clara)
     intra_std = 0.1
-    assert dist > 3 * intra_std, (
-        f"Clusters não separados: dist={dist:.2f}, threshold={3 * intra_std}"
-    )
+    assert (
+        dist > 3 * intra_std
+    ), f"Clusters não separados: dist={dist:.2f}, threshold={3 * intra_std}"
     # Nota: em produção, usaríamos cosine distance real do DriftDetector
 
 

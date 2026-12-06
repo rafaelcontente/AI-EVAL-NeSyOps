@@ -138,9 +138,9 @@ def test_battery_i6_active_learning():
     pool.sort(key=lambda x: abs(x["confidence"] - 0.5))
     selected = pool[:2]
     selected_ids = [s["id"] for s in selected]
-    assert 5 in selected_ids and (2 in selected_ids or 3 in selected_ids), (
-        f"Active learning não selecionou exemplos incertos: {selected_ids}"
-    )
+    assert 5 in selected_ids and (
+        2 in selected_ids or 3 in selected_ids
+    ), f"Active learning não selecionou exemplos incertos: {selected_ids}"
 
 
 # ---------------------------------------------------------------------------

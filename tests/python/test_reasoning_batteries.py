@@ -256,6 +256,6 @@ def test_battery_re10_proofs():
     has_rule = any("rule" in s for s in proof_steps)
     has_inference = any("inference" in s for s in proof_steps)
     has_conclusion = any("conclusion" in s for s in proof_steps)
-    assert has_fact and has_rule and has_inference and has_conclusion, (
-        f"Prova incompleta: fact={has_fact}, rule={has_rule}, inference={has_inference}, conclusion={has_conclusion}"
-    )
+    assert (
+        has_fact and has_rule and has_inference and has_conclusion
+    ), f"Prova incompleta: fact={has_fact}, rule={has_rule}, inference={has_inference}, conclusion={has_conclusion}"
