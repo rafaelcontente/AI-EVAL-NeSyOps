@@ -27,11 +27,16 @@ from __future__ import annotations
 
 import functools
 import time
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterator, List, Optional
+from typing import Any
+
+import structlog
 
 from .pipeline import NeSyPipeline
+
+logger = structlog.get_logger(__name__)
 
 
 @dataclass
@@ -40,7 +45,7 @@ class EvaluationResult:
 
     question: str
     response: str
-    context: List[str]
+    context: list[str]
     verdict: str
     confidence: float
     faithfulness: float
@@ -101,7 +106,7 @@ class Evaluator:
         self,
         domain: str = "general",
         strict: bool = False,
-        max_latency_ms: Optional[float] = None,
+        max_latency_ms: float | None = None,
     ):
         self.domain = domain
         self.strict = strict
@@ -112,9 +117,9 @@ class Evaluator:
         self,
         question: str,
         response: str,
-        context: Optional[List[str]] = None,
+        context: list[str] | None = None,
         expected: str = "",
-        metadata: Optional[dict] = None,
+        metadata: dict | None = None,
     ) -> EvaluationResult:
         """Evaluate a single (question, response) pair.
 
@@ -142,7 +147,13 @@ class Evaluator:
             comp = self._pipeline.compliance.check(self.domain, response)
             risk_class = int(comp.risk_class)
             rgpd_compliant = bool(comp.rgpd_compliant)
-        except Exception:
+        except (ValueError, KeyError, AttributeError) as e:
+            logger.warning(
+                "compliance_check_failed",
+                question=question[:50],
+                error=str(e),
+                fallback="risk_class=0, rgpd_compliant=True",
+            )
             risk_class = 0
             rgpd_compliant = True
 
@@ -176,8 +187,8 @@ class Evaluator:
 
     def batch(
         self,
-        items: List[dict],
-    ) -> List[EvaluationResult]:
+        items: list[dict],
+    ) -> list[EvaluationResult]:
         """Evaluate a batch of items.
 
         Each item must have 'question' and 'response' keys.
@@ -224,8 +235,8 @@ class EvaluationFlagged(Exception):
 def evaluate(
     domain: str = "general",
     strict: bool = False,
-    max_latency_ms: Optional[float] = None,
-    context_arg: Optional[str] = None,
+    max_latency_ms: float | None = None,
+    context_arg: str | None = None,
 ):
     """Decorator that auto-evaluates the return value of a function.
 
@@ -250,10 +261,8 @@ def evaluate(
     """
 
     def decorator(fn: Callable) -> Callable:
-        evaluator = Evaluator(
-            domain=domain, strict=strict, max_latency_ms=max_latency_ms
-        )
-        fn.last_evaluation: Optional[EvaluationResult] = None
+        evaluator = Evaluator(domain=domain, strict=strict, max_latency_ms=max_latency_ms)
+        fn.last_evaluation: EvaluationResult | None = None
         fn.evaluator = evaluator
 
         @functools.wraps(fn)
@@ -308,7 +317,7 @@ class _SessionSummary:
     rejected: int
     avg_confidence: float
     avg_latency_ms: float
-    results: List[EvaluationResult] = field(default_factory=list)
+    results: list[EvaluationResult] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -327,7 +336,7 @@ class EvaluationSession:
 
     def __init__(self, domain: str = "general", **kwargs: Any):
         self._evaluator = Evaluator(domain=domain, **kwargs)
-        self._results: List[EvaluationResult] = []
+        self._results: list[EvaluationResult] = []
 
     def check(self, *args: Any, **kwargs: Any) -> EvaluationResult:
         r = self._evaluator.check(*args, **kwargs)
@@ -335,7 +344,7 @@ class EvaluationSession:
         return r
 
     @property
-    def results(self) -> List[EvaluationResult]:
+    def results(self) -> list[EvaluationResult]:
         return list(self._results)
 
     def summary(self) -> _SessionSummary:
@@ -343,8 +352,12 @@ class EvaluationSession:
         if n == 0:
             return _SessionSummary(
                 domain=self._evaluator.domain,
-                total=0, approved=0, flagged=0, rejected=0,
-                avg_confidence=0.0, avg_latency_ms=0.0,
+                total=0,
+                approved=0,
+                flagged=0,
+                rejected=0,
+                avg_confidence=0.0,
+                avg_latency_ms=0.0,
             )
         return _SessionSummary(
             domain=self._evaluator.domain,
@@ -362,9 +375,7 @@ class EvaluationSession:
 
 
 @contextmanager
-def evaluation_session(
-    domain: str = "general", **kwargs: Any
-) -> Iterator[EvaluationSession]:
+def evaluation_session(domain: str = "general", **kwargs: Any) -> Iterator[EvaluationSession]:
     """Context manager for batched evaluations.
 
     Example:
