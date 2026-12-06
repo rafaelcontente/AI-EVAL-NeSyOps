@@ -1,7 +1,11 @@
 """Orquestrador neuro-simbólico — 4 vias integradas."""
-import sys, os
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
+
 
 class NeSyOrchestrator:
     """Pipeline completo: Percepção → Conhecimento → Raciocínio → Supervisão."""
@@ -66,10 +70,7 @@ class NeSyOrchestrator:
 
         # Via 4: Supervisão (M5)
         meta = self.meta.assess(verify.confidence, ont_valid, len(violations))
-        self.audit_chain.append(
-            f"q={question} a={result.response}",
-            str(verify.decision)
-        )
+        self.audit_chain.append(f"q={question} a={result.response}", str(verify.decision))
 
         return {
             "response": result.response,

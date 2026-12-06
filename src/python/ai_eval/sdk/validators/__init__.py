@@ -2,14 +2,14 @@
 Validation Engine - Sistema de validação
 """
 
-from .engine import ValidationEngine
-from .base import BaseValidator
 from .accuracy import AccuracyValidator
+from .base import BaseValidator
 from .consistency import ConsistencyValidator
+from .engine import ValidationEngine
 
 __all__ = [
-    'ValidationEngine',
-    'BaseValidator',
-    'AccuracyValidator',
-    'ConsistencyValidator',
+    "ValidationEngine",
+    "BaseValidator",
+    "AccuracyValidator",
+    "ConsistencyValidator",
 ]

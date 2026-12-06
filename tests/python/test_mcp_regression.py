@@ -1,7 +1,11 @@
 """Regressão do MCP Integration Layer (M3)."""
-import sys, os
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
+
 
 def test_regression_mcp_manager_deterministic():
     manager = core.MCPClientManager()
@@ -11,6 +15,7 @@ def test_regression_mcp_manager_deterministic():
     a = manager.total_connections()
     b = manager.total_connections()
     assert a == b == 1
+
 
 def test_regression_mcp_connection_stable():
     manager = core.MCPClientManager()
@@ -23,6 +28,7 @@ def test_regression_mcp_connection_stable():
     conn2 = manager.get_connection("test")
     assert conn2.id == conn_id  # mesma conexão reutilizada
 
+
 def test_regression_mcp_fallback_stable():
     handler = core.FallbackHandler()
     provider = core.MockProvider("stable", 10.0)
@@ -33,6 +39,7 @@ def test_regression_mcp_fallback_stable():
     for _ in range(10):
         resp = handler.complete_with_fallback(msgs)
         assert resp.content == "stable"
+
 
 def test_regression_mcp_mock_provider_consistent():
     provider = core.MockProvider("consistent", 20.0)

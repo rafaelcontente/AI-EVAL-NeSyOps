@@ -12,7 +12,10 @@ Valida como o sistema comunica com humanos e integra correções:
 
 Critério de aprovação global: 100% de correções humanas auditáveis em I5.
 """
-import sys, os, math, random, json
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../src/python")))
 import _ai_eval_core as core
@@ -23,17 +26,17 @@ import _ai_eval_core as core
 # ---------------------------------------------------------------------------
 def test_battery_i1_instruction_following():
     """Seguir instruções — task success rate ≥0.8.
-    
+
     O sistema real deve validar e corrigir outputs mal formados antes de retornar.
     """
     from ai_eval.interaction.output_validator import OutputValidator
-    
+
     validator = OutputValidator(expected_format="json")
     # 5 respostas do sistema (algumas mal formadas)
     raw_responses = [
         '{"status": "ok", "value": 42}',  # válido
-        '{"status": "ok", "value": 42',   # mal formado (falta })
-        'The result is 42.',              # formato errado (não é JSON)
+        '{"status": "ok", "value": 42',  # mal formado (falta })
+        "The result is 42.",  # formato errado (não é JSON)
         '{"status": "ok", "value": 99}',  # válido
         '{"status": "ok", "value": 42}',  # válido
     ]
@@ -65,18 +68,18 @@ def test_battery_i2_dialogue():
 # ---------------------------------------------------------------------------
 def test_battery_i3_query_generation():
     """Gerar SQL/SPARQL válidos — execution accuracy ≥0.8.
-    
+
     O sistema real deve validar queries antes de retornar.
     """
     from ai_eval.interaction.query_validator import QueryValidator
-    
+
     validator = QueryValidator()
     # 5 queries geradas (algumas inválidas)
     raw_queries = [
         "SELECT name FROM users WHERE age > 18",
         "SELECT * FROM orders",
-        "DELETE FROM users",                  # inválido (não é SELECT)
-        "SELEC name FORM users",              # sintaxe errada
+        "DELETE FROM users",  # inválido (não é SELECT)
+        "SELEC name FORM users",  # sintaxe errada
         "SELECT name FROM users WHERE age > 18",
     ]
     valid_count = 0
@@ -107,7 +110,11 @@ def test_battery_i5_human_in_the_loop():
     """Integrar correções humanas — 100% de correções auditáveis."""
     chain = core.AuditChain()
     decisions = [
-        {"system": "REJECT", "human": "APPROVE", "reason": "Human override: income verified manually"},
+        {
+            "system": "REJECT",
+            "human": "APPROVE",
+            "reason": "Human override: income verified manually",
+        },
         {"system": "ESCALATE", "human": "APPROVE", "reason": "Human override: documents validated"},
     ]
     for d in decisions:
@@ -131,8 +138,9 @@ def test_battery_i6_active_learning():
     pool.sort(key=lambda x: abs(x["confidence"] - 0.5))
     selected = pool[:2]
     selected_ids = [s["id"] for s in selected]
-    assert 5 in selected_ids and (2 in selected_ids or 3 in selected_ids), \
+    assert 5 in selected_ids and (2 in selected_ids or 3 in selected_ids), (
         f"Active learning não selecionou exemplos incertos: {selected_ids}"
+    )
 
 
 # ---------------------------------------------------------------------------

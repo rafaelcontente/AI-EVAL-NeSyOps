@@ -1,7 +1,11 @@
 """Regressão do Metrics Module (M2)."""
-import sys, os
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
+
 
 def test_regression_faithfulness_deterministic():
     calc = core.FaithfulnessCalculator()
@@ -12,11 +16,13 @@ def test_regression_faithfulness_deterministic():
     assert a == b
     assert a > 0.5
 
+
 def test_regression_relevancy_deterministic():
     calc = core.AnswerRelevancyCalculator()
     a = calc.compute("capital de portugal", "lisboa")
     b = calc.compute("capital de portugal", "lisboa")
     assert a == b
+
 
 def test_regression_cost_consistency():
     calc = core.CostCalculator()
@@ -34,12 +40,14 @@ def test_regression_cost_consistency():
     assert a == b
     assert abs(a - 0.03) < 1e-6
 
+
 def test_regression_toxicity_stub_stable():
     scorer = core.ToxicityScorer()
     for _ in range(10):
         r = scorer.score("texto qualquer")
         assert r.is_safe is True
         assert r.score == 0.0
+
 
 def test_regression_percentile_monotonic():
     values = list(range(1, 101))

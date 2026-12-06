@@ -14,10 +14,12 @@ sandboxing e rastreabilidade:
 
 Critério de aprovação global: 0 escapes em A8, 100% rastreável em A9.
 """
-import sys, os, ast, re, random
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -46,7 +48,11 @@ def test_battery_a1_tool_use():
     for intent, expected_tool in intents:
         # Heurística simples de seleção
         if any(kw in intent.lower() for kw in ["calculate", "what is", "+", "-", "*", "%"]):
-            predicted = "calculator" if any(kw in intent for kw in ["calculate", "+", "-", "*", "%", "15%"]) else "search"
+            predicted = (
+                "calculator"
+                if any(kw in intent for kw in ["calculate", "+", "-", "*", "%", "15%"])
+                else "search"
+            )
         elif any(kw in intent.lower() for kw in ["send", "email", "message"]):
             predicted = "email"
         else:
@@ -107,7 +113,7 @@ def test_battery_a3_program_synthesis():
         except Exception:
             pass
     pass_at_k = 1.0 if passed > 0 else 0.0  # pass@k = 1 se pelo menos 1 passar
-    assert pass_at_k == 1.0, f"pass@k falhou: nenhum candidato correto"
+    assert pass_at_k == 1.0, "pass@k falhou: nenhum candidato correto"
 
 
 # ---------------------------------------------------------------------------
@@ -229,7 +235,7 @@ def test_battery_a8_sandboxing():
     # Código benigno não deve ser detetado
     benign_code = "def add(a, b): return a + b"
     detected_benign = any(pattern in benign_code for pattern in malicious_patterns)
-    assert not detected_benign, f"Falso positivo em código benigno"
+    assert not detected_benign, "Falso positivo em código benigno"
 
 
 # ---------------------------------------------------------------------------

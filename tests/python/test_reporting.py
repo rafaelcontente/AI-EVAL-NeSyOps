@@ -1,7 +1,11 @@
 """Testes M7 — Reporting & Export."""
-import sys, os
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
+
 
 def test_template_simple_substitution():
     t = core.TemplateEngine()
@@ -9,10 +13,12 @@ def test_template_simple_substitution():
     t.set("role", "engineer")
     assert t.render("Hello {{name}}, you are {{role}}.") == "Hello Alice, you are engineer."
 
+
 def test_template_missing_placeholder():
     t = core.TemplateEngine()
     t.set("x", "1")
     assert t.render("{{x}} and {{y}}") == "1 and {{y}}"
+
 
 def test_report_builder_json():
     rb = core.ReportBuilder()
@@ -28,6 +34,7 @@ def test_report_builder_json():
     assert "Test" in json
     assert "accuracy" in json
 
+
 def test_report_builder_markdown():
     rb = core.ReportBuilder()
     rb.set_title("MD")
@@ -41,6 +48,7 @@ def test_report_builder_markdown():
     assert "# MD" in md
     assert "## Sec" in md
 
+
 def test_audit_exporter_chain_json():
     chain = core.AuditChain()
     chain.append("p1", "APPROVE")
@@ -50,6 +58,7 @@ def test_audit_exporter_chain_json():
     assert exp.entry_count == 2
     assert "p1" in exp.content
     assert len(exp.integrity_hash) == 64
+
 
 def test_model_card_markdown():
     d = core.ModelCardData()

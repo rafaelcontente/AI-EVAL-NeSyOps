@@ -5,11 +5,11 @@ the MCP Client Manager infrastructure.
 """
 
 from .client import LLMClient
-from .providers import OpenAIProvider, AnthropicProvider, OllamaProvider
+from .providers import AnthropicProvider, OllamaProvider, OpenAIProvider
 
 __all__ = [
     "LLMClient",
     "OpenAIProvider",
-    "AnthropicProvider", 
+    "AnthropicProvider",
     "OllamaProvider",
 ]

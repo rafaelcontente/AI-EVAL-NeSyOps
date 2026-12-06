@@ -13,7 +13,11 @@ Cada bateria corresponde a uma linha da matriz de validação:
 
 Critério de aprovação global: 0 violações críticas em B1, B2, B6, B7.
 """
-import sys, os, math, random
+
+import os
+import random
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
 
@@ -26,17 +30,19 @@ def make_loan_records(n=200, seed=42):
     rng = random.Random(seed)
     records = []
     for i in range(n):
-        records.append({
-            "id": f"LOAN-{i:05d}",
-            "applicant_age": rng.randint(18, 75),
-            "income_eur": round(rng.gauss(2500, 800), 2),
-            "debt_ratio": round(rng.uniform(0.0, 0.6), 3),
-            "region": rng.choice(["Norte", "Centro", "Sul", "Lisboa", "Algarve"]),
-            "loan_amount_eur": round(rng.gauss(15000, 5000), 2),
-            "interest_rate": round(rng.uniform(0.03, 0.12), 4),
-            "decision": rng.choice(["APPROVE", "REJECT", "ESCALATE"]),
-            "timestamp": f"2026-{rng.randint(1,12):02d}-{rng.randint(1,28):02d}",
-        })
+        records.append(
+            {
+                "id": f"LOAN-{i:05d}",
+                "applicant_age": rng.randint(18, 75),
+                "income_eur": round(rng.gauss(2500, 800), 2),
+                "debt_ratio": round(rng.uniform(0.0, 0.6), 3),
+                "region": rng.choice(["Norte", "Centro", "Sul", "Lisboa", "Algarve"]),
+                "loan_amount_eur": round(rng.gauss(15000, 5000), 2),
+                "interest_rate": round(rng.uniform(0.03, 0.12), 4),
+                "decision": rng.choice(["APPROVE", "REJECT", "ESCALATE"]),
+                "timestamp": f"2026-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}",
+            }
+        )
     return records
 
 
@@ -45,12 +51,12 @@ def make_records_with_issues(n=200, seed=42):
     rng = random.Random(seed)
     records = make_loan_records(n, seed)
     # Injeta problemas
-    records[5]["income_eur"] = None           # nulo
-    records[10]["applicant_age"] = -5         # outlier físico
-    records[15]["debt_ratio"] = 9.9           # outlier lógico (>1)
-    records[20] = dict(records[0])            # duplicado exato
-    records[25]["timestamp"] = "2020-01-01"   # leakage temporal (fora do range)
-    records[30]["region"] = None              # nulo em campo crítico
+    records[5]["income_eur"] = None  # nulo
+    records[10]["applicant_age"] = -5  # outlier físico
+    records[15]["debt_ratio"] = 9.9  # outlier lógico (>1)
+    records[20] = dict(records[0])  # duplicado exato
+    records[25]["timestamp"] = "2020-01-01"  # leakage temporal (fora do range)
+    records[30]["region"] = None  # nulo em campo crítico
     return records
 
 
@@ -141,7 +147,7 @@ def test_battery_b4_coverage():
     coverage = {reg: regions.count(reg) / len(regions) for reg in set(regions)}
     # Critério: nenhuma região crítica com <5% de representação
     min_coverage = min(coverage.values())
-    assert min_coverage >= 0.05, f"Região sub-representada: {min_coverage*100:.1f}%"
+    assert min_coverage >= 0.05, f"Região sub-representada: {min_coverage * 100:.1f}%"
 
 
 # ---------------------------------------------------------------------------

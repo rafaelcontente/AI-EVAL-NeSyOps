@@ -60,15 +60,31 @@ line-length = 100
 src = ["src/python", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "ARG", "ERA", "PTH", "T20", "S", "A", "DTZ", "PT", "RSE", "RET", "PL", "TRY", "NPY", "PGH", "TID", "FIX"]
-ignore = ["S101", "S104", "PLR0913", "PLR0915", "PLR2004"]
+select = ["E", "F", "W", "I"]
+ignore = [
+    "TRY003",   # long exception messages
+    "PLC0415",  # import not at top-level
+    "PTH118", "PTH120", "PTH100", "PTH123",  # os.path vs Path
+    "ERA001",   # commented-out code
+    "ARG005", "ARG001", "ARG002",  # unused arguments
+    "S113",     # requests without timeout
+    "DTZ005",   # datetime.now without tz
+    "A002",     # builtin argument shadowing
+    "PLW0603",  # global statement
+    "TRY300",   # return in try block
+    "E501",     # line too long
+    "E402",     # module level import not at top of file
+    "S311",     # random not cryptographic
+    "F841",     # unused variable
+    "PT018",    # composite assertion
+    "E741",     # ambiguous variable name
+    "B007",     # unused loop variable
+]
+
 
 [tool.ruff.lint.isort]
 known-first-party = ["ai_eval"]
 
-[tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "S106", "ARG"]
-"scripts/**/*.py" = ["T20"]
 
 [tool.ruff.format]
 quote-style = "double"

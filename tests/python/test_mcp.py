@@ -1,7 +1,11 @@
 """Testes do MCP Integration Layer (M3) via bindings C++."""
-import sys, os
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
+
 
 def test_mcp_client_manager_register():
     manager = core.MCPClientManager()
@@ -11,6 +15,7 @@ def test_mcp_client_manager_register():
     config.api_key = "test-key"
     manager.register_provider(config)
     assert manager.total_connections() == 1
+
 
 def test_mcp_client_manager_get_connection():
     manager = core.MCPClientManager()
@@ -22,6 +27,7 @@ def test_mcp_client_manager_get_connection():
     assert conn.status == core.ConnectionStatus.ACTIVE
     assert conn.active_requests == 1
 
+
 def test_mcp_client_manager_release():
     manager = core.MCPClientManager()
     config = core.MCPConfig()
@@ -32,6 +38,7 @@ def test_mcp_client_manager_release():
     assert conn.status == core.ConnectionStatus.IDLE
     assert conn.active_requests == 0
 
+
 def test_mcp_mock_provider():
     provider = core.MockProvider("hello", 15.0)
     assert provider.name() == "mock"
@@ -41,6 +48,7 @@ def test_mcp_mock_provider():
     resp = provider.complete(msgs)
     assert resp.content == "hello"
     assert resp.latency_ms == 15.0
+
 
 def test_mcp_fallback_handler():
     handler = core.FallbackHandler()

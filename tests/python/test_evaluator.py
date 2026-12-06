@@ -4,7 +4,6 @@ import pytest
 
 from ai_eval import (
     EvaluationFlagged,
-    EvaluationSession,
     Evaluator,
     evaluate,
     evaluation_session,
@@ -120,7 +119,7 @@ def test_evaluation_flagged_exception_carries_result():
     ev = Evaluator(domain="math", strict=True)
     try:
         ev.check("2+2?", "banana", ["arithmetic"])
-        assert False, "should have raised"
+        raise AssertionError("should have raised")
     except EvaluationFlagged as e:
         assert e.result.question == "2+2?"
         assert e.result.response == "banana"

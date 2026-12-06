@@ -2,29 +2,29 @@
 Consistency Validator - Valida consistência com contexto
 """
 
-from typing import Optional
-from ..models import TestCase, EvaluationResult
+from ai_eval.sdk.models import EvaluationResult, TestCase
+
 from .base import BaseValidator
 
 
 class ConsistencyValidator(BaseValidator):
     """Valida consistência da resposta com o contexto"""
-    
+
     def validate(self, test_case: TestCase, answer: str) -> EvaluationResult:
         """Valida consistência com contexto"""
-        
+
         issues = []
         confidence = 0.0
-        
+
         if test_case.context:
             # Verificar se palavras do contexto aparecem na resposta
             context_words = set()
             for ctx in test_case.context:
                 context_words.update(ctx.lower().split())
-            
+
             answer_words = set(answer.lower().split())
             overlap = context_words & answer_words
-            
+
             if len(overlap) > 0:
                 confidence = min(0.8, len(overlap) / len(context_words))
                 verdict = "PASS"
@@ -36,7 +36,7 @@ class ConsistencyValidator(BaseValidator):
             # Sem contexto, considerar válido
             confidence = 0.6
             verdict = "PASS"
-        
+
         return EvaluationResult(
             test_case_id=test_case.id,
             verdict=verdict,

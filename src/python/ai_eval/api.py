@@ -1,12 +1,14 @@
 """FastAPI backend — expõe os módulos C++ via REST."""
+
+import os
+import sys
+
 from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
-from typing import List, Optional
-import os, sys
+
 from .provider_router import ProviderRouter
-from .mcp.server import mcp_stats
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 from ai_eval.orchestrator import NeSyOrchestrator
 
@@ -16,24 +18,28 @@ provider_router = ProviderRouter()
 app = FastAPI(title="AI EVAL NeSyOps", version="0.8.0")
 orch = NeSyOrchestrator()
 
+
 # --- Modelos de pedido ---
 class EvalRequest(BaseModel):
     question: str
-    context: List[str] = []
-    expected_answer: Optional[str] = None
+    context: list[str] = []
+    expected_answer: str | None = None
     domain: str = "general"
-    provider: Optional[str] = None
-    response: Optional[str] = None
+    provider: str | None = None
+    response: str | None = None
+
 
 class HealthResponse(BaseModel):
     modules: int
     audit_entries: int
     status: str
 
+
 # --- Endpoints ---
 @app.get("/api/health", response_model=HealthResponse)
 def health():
     return orch.health()
+
 
 @app.post("/api/evaluate")
 def evaluate(req: EvalRequest):
@@ -45,13 +51,11 @@ def evaluate(req: EvalRequest):
         else:
             provider = req.provider or provider_router.config.default_provider
             if req.context:
-                answer = provider_router.generate_with_context(
-                    req.question, req.context, provider
-                )
+                answer = provider_router.generate_with_context(req.question, req.context, provider)
             else:
                 answer = provider_router.generate(req.question, provider)
             provider_used = provider
-        
+
         # Evaluate with NeSyOps
         metrics = orch.evaluate(
             question=req.question,
@@ -60,20 +64,22 @@ def evaluate(req: EvalRequest):
             expected_answer=req.expected_answer or "",
             domain=req.domain,
         )
-        
+
         return {
             "answer": answer,
             "provider": provider_used,
             "domain": req.domain,
             "expected_answer": req.expected_answer,
-            "metrics": metrics
+            "metrics": metrics,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.get("/api/audit")
 def audit():
     return {"entries": orch.audit_chain.size, "json": orch.audit_chain.to_json()}
+
 
 @app.get("/api/compliance")
 def compliance(use_case: str = "ai_evaluation", payload: str = "texto normal"):
@@ -84,6 +90,7 @@ def compliance(use_case: str = "ai_evaluation", payload: str = "texto normal"):
         "issues": list(r.issues),
         "explanation": r.explanation,
     }
+
 
 @app.get("/", response_class=HTMLResponse)
 def index():
@@ -97,7 +104,7 @@ def index():
 @app.get("/api/providers")
 async def list_providers():
     """List all configured LLM providers.
-    
+
     Returns:
         {
             "available": ["openai", "anthropic", "ollama"],
@@ -114,7 +121,7 @@ async def list_providers():
     """
     available = provider_router.list_available_providers()
     configured = {}
-    
+
     for name, provider in provider_router.config.providers.items():
         configured[name] = {
             "type": provider.type,
@@ -123,24 +130,24 @@ async def list_providers():
             "base_url": provider.base_url,
             "max_tokens": provider.max_tokens,
             "temperature": provider.temperature,
-            "valid": provider.validate()
+            "valid": provider.validate(),
         }
-    
+
     return {
         "available": available,
         "default": provider_router.config.default_provider,
         "fallback": provider_router.config.fallback_provider,
-        "configured": configured
+        "configured": configured,
     }
 
 
 @app.post("/api/providers/{provider_name}/test")
 async def test_provider(provider_name: str):
     """Test if a provider is working.
-    
+
     Args:
         provider_name: Provider to test (openai, anthropic, ollama)
-    
+
     Returns:
         {
             "status": "success" | "error",
@@ -149,7 +156,4 @@ async def test_provider(provider_name: str):
             "response_time_ms": 1234.56
         }
     """
-    result = provider_router.test_provider(provider_name)
-    return result
-
-
+    return provider_router.test_provider(provider_name)

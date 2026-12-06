@@ -6,10 +6,13 @@ Liga os 9 módulos (M1-M9) numa única orquestração:
   [3] Raciocínio → RuleEngine + Verifier
   [4] Supervisão → Drift + KillSwitch + Audit + Compliance + Meta
 """
-import sys, os
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
+
 import _ai_eval_core as core
-from datetime import datetime
 
 
 class NeSyPipeline:
@@ -73,10 +76,7 @@ class NeSyPipeline:
 
         # --- Via 4: Supervisão ---
         meta = self.meta.assess(verify.confidence, ont_valid, len(violations))
-        self.audit.append(
-            f"q={question} a={result.response}",
-            str(verify.decision)
-        )
+        self.audit.append(f"q={question} a={result.response}", str(verify.decision))
 
         # --- Registar lineage ---
         # Obter ID do último nó (se existir)
@@ -84,11 +84,11 @@ class NeSyPipeline:
         if self.lineage.size > 0:
             # Trace do último nó adicionado
             last_node_id = f"node_{self.lineage.size - 1}"
-        
+
         self.lineage.add_node(
             f"eval:{tc.id}",
             f"faith={faith:.2f} rel={rel:.2f} conf={verify.confidence:.2f}",
-            last_node_id
+            last_node_id,
         )
 
         return {
@@ -107,7 +107,7 @@ class NeSyPipeline:
 
     def generate_report(self, title: str = "AI EVAL Report") -> str:
         """Gera relatório Markdown completo.
-        
+
         Cria um ReportBuilder novo a cada chamada para garantir
         que o método é stateless e idempotente.
         """

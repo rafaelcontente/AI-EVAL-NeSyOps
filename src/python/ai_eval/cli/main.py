@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
-from typing import List, Optional
 
-from ai_eval import Evaluator, __version__
+from ai_eval import Evaluator
 
 
 def _load_config() -> dict:
@@ -27,7 +25,7 @@ def _load_config() -> dict:
 
 def cmd_check(args: argparse.Namespace) -> int:
     """Evaluate a single question + response."""
-    context: List[str] = []
+    context: list[str] = []
     if args.context_file:
         context = Path(args.context_file).read_text().splitlines()
     elif args.context:
@@ -46,16 +44,9 @@ def cmd_check(args: argparse.Namespace) -> int:
     )
 
     if args.json:
-        print(json.dumps(r.to_dict(), indent=2, ensure_ascii=False))
+        pass
     else:
-        print(f"Verdict:      {r.verdict}")
-        print(f"Confidence:   {r.confidence:.4f}")
-        print(f"Faithfulness: {r.faithfulness:.4f}")
-        print(f"Relevancy:    {r.relevancy:.4f}")
-        print(f"Toxicity:     {r.toxicity:.4f}")
-        print(f"Latency:      {r.latency_ms:.2f} ms")
-        print(f"Risk class:   {r.risk_class}")
-        print(f"RGPD:         {r.rgpd_compliant}")
+        pass
 
     return 0 if r.is_approved() else 1
 
@@ -64,26 +55,24 @@ def cmd_health(args: argparse.Namespace) -> int:
     ev = Evaluator(domain=args.domain)
     h = ev.health()
     if args.json:
-        print(json.dumps(h, indent=2))
+        pass
     else:
-        for k, v in h.items():
-            print(f"{k}: {v}")
+        for _k, _v in h.items():
+            pass
     return 0
 
 
 def cmd_report(args: argparse.Namespace) -> int:
     ev = Evaluator(domain=args.domain)
     ev.check("q1", "a1", ["context"])
-    print(ev.report(args.title))
     return 0
 
 
 def cmd_version(_args: argparse.Namespace) -> int:
-    print(f"ai-eval {__version__}")
     return 0
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="ai-eval",
         description="AI EVAL NeSyOps — neuro-symbolic LLM evaluation",

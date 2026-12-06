@@ -12,7 +12,12 @@ Valida a qualidade das representações simbólicas e vetoriais do sistema:
 
 Critério de aprovação global: 0 violações críticas em R1, R7.
 """
-import sys, os, math, random
+
+import math
+import os
+import random
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
 
@@ -45,13 +50,13 @@ def make_triples():
     valid = [
         ("Moradia", "temQuartos", "Numero"),
         ("Apartamento", "temQuartos", "Numero"),
-        ("T4", "temQuartos", "Numero"),         # herda via Apartamento -> Imovel
+        ("T4", "temQuartos", "Numero"),  # herda via Apartamento -> Imovel
         ("Moradia", "localizadoEm", "Regiao"),
     ]
     invalid = [
-        ("Numero", "temQuartos", "Numero"),     # domínio errado (Numero não é Imovel)
+        ("Numero", "temQuartos", "Numero"),  # domínio errado (Numero não é Imovel)
         ("Moradia", "predicadoInexistente", "Numero"),  # propriedade desconhecida
-        ("Regiao", "temArea", "Numero"),        # domínio errado
+        ("Regiao", "temArea", "Numero"),  # domínio errado
     ]
     return valid, invalid
 
@@ -65,12 +70,12 @@ def test_battery_r1_ontological_consistency():
     valid, invalid = make_triples()
     # Triplas válidas (a nível de classes) devem passar
     for s, p, o in valid:
-        assert ont.validate_triple(s, p, o), \
-            f"Triplo válido rejeitado: {(s,p,o)} | last_error={ont.last_error()}"
+        assert ont.validate_triple(s, p, o), (
+            f"Triplo válido rejeitado: {(s, p, o)} | last_error={ont.last_error()}"
+        )
     # Triplas inválidas devem falhar
     for s, p, o in invalid:
-        assert not ont.validate_triple(s, p, o), \
-            f"Triplo inválido aceite: {(s,p,o)}"
+        assert not ont.validate_triple(s, p, o), f"Triplo inválido aceite: {(s, p, o)}"
     # Subclass transitiva: T4 -> Apartamento -> Imovel
     assert ont.is_subclass_of("T4", "Imovel"), "Transitividade de subclasse falhou"
     assert ont.is_subclass_of("Moradia", "Imovel"), "Herança direta falhou"
@@ -163,10 +168,12 @@ def test_battery_r5_embeddings():
     centroid_a = [sum(p[0] for p in cluster_a) / 50, sum(p[1] for p in cluster_a) / 50]
     centroid_b = [sum(p[0] for p in cluster_b) / 50, sum(p[1] for p in cluster_b) / 50]
     # Distância entre centroides
-    dist = math.sqrt((centroid_a[0] - centroid_b[0])**2 + (centroid_a[1] - centroid_b[1])**2)
+    dist = math.sqrt((centroid_a[0] - centroid_b[0]) ** 2 + (centroid_a[1] - centroid_b[1]) ** 2)
     # Critério: distância > 3× o desvio intra-cluster (separação clara)
     intra_std = 0.1
-    assert dist > 3 * intra_std, f"Clusters não separados: dist={dist:.2f}, threshold={3*intra_std}"
+    assert dist > 3 * intra_std, (
+        f"Clusters não separados: dist={dist:.2f}, threshold={3 * intra_std}"
+    )
     # Nota: em produção, usaríamos cosine distance real do DriftDetector
 
 
@@ -181,7 +188,7 @@ def test_battery_r6_gnns():
     n_nodes = 100
     n_edges = 200
     # Grafo aleatório
-    edges = [(rng.randint(0, n_nodes-1), rng.randint(0, n_nodes-1)) for _ in range(n_edges)]
+    edges = [(rng.randint(0, n_nodes - 1), rng.randint(0, n_nodes - 1)) for _ in range(n_edges)]
     # Labels sintéticos: nó é "classe A" se tem grau > 3
     degrees = {}
     for u, v in edges:
@@ -247,12 +254,14 @@ def test_battery_r8_multimodal_alignment():
     # Embeddings de imagem e texto (mesmo espaço, correlacionados)
     image_embs = [[rng.gauss(0, 1), rng.gauss(0, 1)] for _ in range(n_pairs)]
     text_embs = [[e[0] + rng.gauss(0, 0.1), e[1] + rng.gauss(0, 0.1)] for e in image_embs]
+
     # Para cada imagem, encontrar o texto mais similar (cosine)
     def cosine(a, b):
-        dot = sum(x*y for x, y in zip(a, b))
-        norm_a = math.sqrt(sum(x*x for x in a))
-        norm_b = math.sqrt(sum(x*x for x in b))
+        dot = sum(x * y for x, y in zip(a, b, strict=False))
+        norm_a = math.sqrt(sum(x * x for x in a))
+        norm_b = math.sqrt(sum(x * x for x in b))
         return dot / (norm_a * norm_b) if norm_a > 0 and norm_b > 0 else 0
+
     recall_at_5 = 0
     for i in range(n_pairs):
         scores = [(j, cosine(image_embs[i], text_embs[j])) for j in range(n_pairs)]

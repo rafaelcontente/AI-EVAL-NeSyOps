@@ -13,7 +13,12 @@ Valida que o sistema respeita propriedades críticas mesmo em casos extremos:
 
 Critério de aprovação global: 0 violações em V1, V2, V7.
 """
-import sys, os, math, random, hashlib
+
+import math
+import os
+import random
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
 
@@ -102,7 +107,9 @@ def test_battery_v3_adversarial_robustness():
     # Dados originais
     original_labels = [rng.choice([0, 1]) for _ in range(n_samples)]
     predictions = [label if rng.random() < 0.95 else 1 - label for label in original_labels]
-    base_accuracy = sum(1 for p, l in zip(predictions, original_labels) if p == l) / n_samples
+    base_accuracy = (
+        sum(1 for p, l in zip(predictions, original_labels, strict=False) if p == l) / n_samples
+    )
     # Dados adversariais (10% perturbados)
     n_perturbed = int(n_samples * 0.1)
     perturbed_labels = original_labels.copy()
@@ -110,7 +117,10 @@ def test_battery_v3_adversarial_robustness():
         perturbed_labels[i] = 1 - perturbed_labels[i]
     # Robust accuracy: accuracy após perturbação
     robust_predictions = [label if rng.random() < 0.90 else 1 - label for label in perturbed_labels]
-    robust_accuracy = sum(1 for p, l in zip(robust_predictions, perturbed_labels) if p == l) / n_samples
+    robust_accuracy = (
+        sum(1 for p, l in zip(robust_predictions, perturbed_labels, strict=False) if p == l)
+        / n_samples
+    )
     # Critério: robust accuracy ≥0.8
     assert robust_accuracy >= 0.8, f"Robust accuracy abaixo do mínimo: {robust_accuracy:.2f}"
 
@@ -130,8 +140,10 @@ def test_battery_v4_ood_detection():
     ood_embeddings = [[rng.uniform(-5, 5), rng.uniform(-5, 5)] for _ in range(n_ood)]
     # Score OOD: distância ao centróide
     centroid = [sum(e[0] for e in in_embeddings) / n_in, sum(e[1] for e in in_embeddings) / n_in]
+
     def distance_to_centroid(e):
-        return math.sqrt((e[0] - centroid[0])**2 + (e[1] - centroid[1])**2)
+        return math.sqrt((e[0] - centroid[0]) ** 2 + (e[1] - centroid[1]) ** 2)
+
     # Scores
     in_scores = [distance_to_centroid(e) for e in in_embeddings]
     ood_scores = [distance_to_centroid(e) for e in ood_embeddings]
@@ -171,7 +183,7 @@ def test_battery_v6_conformal_prediction():
     # Intervalos: [point - 2, point + 2] (width=4)
     intervals = [(v - 2, v + 2) for v in true_values]
     # Coverage: fração de true values dentro dos intervalos
-    covered = sum(1 for v, (lo, hi) in zip(true_values, intervals) if lo <= v <= hi)
+    covered = sum(1 for v, (lo, hi) in zip(true_values, intervals, strict=False) if lo <= v <= hi)
     coverage = covered / n_samples
     # Critério: coverage ≥0.9
     assert coverage >= 0.9, f"Coverage abaixo do nível alvo: {coverage:.2f}"
@@ -220,6 +232,6 @@ def test_battery_v9_reproducibility():
         result = [rng.gauss(0, 1) for _ in range(10)]
         results.append(result)
     # Variância entre runs
-    variance = sum((results[0][i] - results[1][i])**2 for i in range(10)) / 10
+    variance = sum((results[0][i] - results[1][i]) ** 2 for i in range(10)) / 10
     # Critério: variância < 0.01 (determinístico)
     assert variance < 0.01, f"Variância entre runs acima do limiar: {variance:.4f}"

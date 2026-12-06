@@ -14,7 +14,11 @@ Valida capacidades de inferência do sistema:
 
 Critério de aprovação global: 0 contradições em RE2, dedução correta em RE1.
 """
-import sys, os, math, random
+
+import os
+import random
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
 
@@ -43,7 +47,7 @@ def test_battery_re1_deduction():
     violations = re.check(store)
     # Critério: 1 violação HARD detetada
     hard = [v for v in violations if v.severity == core.Severity.HARD]
-    assert len(hard) >= 1, f"Dedução falhou: 0 violações HARD"
+    assert len(hard) >= 1, "Dedução falhou: 0 violações HARD"
     assert "price_positive" in hard[0].explanation, "Explicação não menciona price_positive"
 
 
@@ -132,7 +136,7 @@ def test_battery_re3_multi_hop():
     # Hop 2: aplicar regra 2
     v2 = re.check(store)
     # Critério: regra 2 disparou após hop manual
-    assert len(v2) >= 1, f"Multi-hop falhou: regra 2 não disparou após hop"
+    assert len(v2) >= 1, "Multi-hop falhou: regra 2 não disparou após hop"
 
 
 # ---------------------------------------------------------------------------
@@ -150,7 +154,9 @@ def test_battery_re4_abduction():
     true_causes = {"debt_ratio > 0.4", "income < 1000"}
     predicted_causes = {h["explanation"] for h in hypotheses if h["confidence"] > 0.5}
     # Precisão: causas corretas / causas preditas
-    precision = len(predicted_causes & true_causes) / len(predicted_causes) if predicted_causes else 0
+    precision = (
+        len(predicted_causes & true_causes) / len(predicted_causes) if predicted_causes else 0
+    )
     # Critério: precisão ≥0.7
     assert precision >= 0.7, f"Precisão abdutiva abaixo do mínimo: {precision:.2f}"
 
@@ -162,7 +168,9 @@ def test_battery_re5_probabilistic():
     """Inferir com incerteza — Brier score < 0.25."""
     predictions = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]
     outcomes = [1, 1, 1, 0, 0, 0, 0, 0, 0]
-    brier = sum((p - o) ** 2 for p, o in zip(predictions, outcomes)) / len(predictions)
+    brier = sum((p - o) ** 2 for p, o in zip(predictions, outcomes, strict=False)) / len(
+        predictions
+    )
     assert brier < 0.25, f"Brier score acima do baseline: {brier:.3f}"
 
 
@@ -176,7 +184,9 @@ def test_battery_re6_causal():
     temperature = [rng.gauss(25, 5) for _ in range(n)]
     ice_cream = [t * 10 + rng.gauss(0, 5) for t in temperature]
     drowning = [max(0, t * 2 + rng.gauss(0, 3)) for t in temperature]
-    corr_xy = sum((ice_cream[i] - sum(ice_cream)/n) * (drowning[i] - sum(drowning)/n) for i in range(n))
+    corr_xy = sum(
+        (ice_cream[i] - sum(ice_cream) / n) * (drowning[i] - sum(drowning) / n) for i in range(n)
+    )
     corr_xy /= n
     assert abs(corr_xy) < 1000, f"Correlação espúria não detetada: {corr_xy:.2f}"
 
@@ -192,7 +202,7 @@ def test_battery_re7_temporal_reasoning():
         ("aprovação_final", "2026-01-03"),
     ]
     timestamps = [e[1] for e in events]
-    is_ordered = all(timestamps[i] <= timestamps[i+1] for i in range(len(timestamps)-1))
+    is_ordered = all(timestamps[i] <= timestamps[i + 1] for i in range(len(timestamps) - 1))
     assert is_ordered, "Eventos não estão ordenados temporalmente"
 
 
@@ -234,7 +244,11 @@ def test_battery_re10_proofs():
     """Gerar provas verificáveis — proof success rate ≥0.9."""
     proof_steps = [
         {"step": 1, "fact": "debt_ratio = 0.45", "source": "input"},
-        {"step": 2, "rule": "R1: IF debt_ratio > 0.4 THEN decision = REJECT", "source": "rule_engine"},
+        {
+            "step": 2,
+            "rule": "R1: IF debt_ratio > 0.4 THEN decision = REJECT",
+            "source": "rule_engine",
+        },
         {"step": 3, "inference": "0.45 > 0.4 → TRUE", "source": "arithmetic"},
         {"step": 4, "conclusion": "decision = REJECT", "source": "modus_ponens"},
     ]
@@ -242,5 +256,6 @@ def test_battery_re10_proofs():
     has_rule = any("rule" in s for s in proof_steps)
     has_inference = any("inference" in s for s in proof_steps)
     has_conclusion = any("conclusion" in s for s in proof_steps)
-    assert has_fact and has_rule and has_inference and has_conclusion, \
+    assert has_fact and has_rule and has_inference and has_conclusion, (
         f"Prova incompleta: fact={has_fact}, rule={has_rule}, inference={has_inference}, conclusion={has_conclusion}"
+    )

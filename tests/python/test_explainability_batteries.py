@@ -12,7 +12,11 @@ Valida que o sistema consegue justificar decisões de forma compreensível e ver
 
 Critério de aprovação global: 100% auditável em E8.
 """
-import sys, os, math, random
+
+import os
+import random
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
 
@@ -62,7 +66,7 @@ def test_battery_e1_faithfulness():
     context = [
         "debt_ratio is 0.45 which is high",
         "income is 800 which is low",
-        "loan was rejected due to these factors"
+        "loan was rejected due to these factors",
     ]
     # Explicação com maioria das palavras no contexto
     explanation = "loan rejected due to high debt_ratio and low income"
@@ -82,6 +86,7 @@ def test_battery_e2_plausibility():
         "Decision: REJECT. Reason: DTI violation.",
         "x > 0.4 → y = 0",  # pouco compreensível
     ]
+
     # Heurística de readability: comprimento médio de palavras, presença de conectores
     def readability_score(exp):
         words = exp.split()
@@ -92,6 +97,7 @@ def test_battery_e2_plausibility():
         has_connector = any(c in exp.lower() for c in connectors)
         score = 0.5 + (0.3 if has_connector else 0) + (0.2 if 4 <= avg_len <= 8 else 0)
         return min(1.0, score)
+
     scores = [readability_score(e) for e in explanations]
     avg_score = sum(scores) / len(scores)
     # Critério: readability médio ≥0.6
@@ -106,6 +112,7 @@ def test_battery_e3_consistency():
     # Dois casos semelhantes com explicações estruturalmente idênticas
     explanation_a = "Rejected due to high debt ratio and low income"
     explanation_b = "Rejected due to high debt ratio and low income"
+
     # Jaccard entre conjuntos de palavras
     def jaccard(s1, s2):
         w1 = set(s1.lower().split())
@@ -113,6 +120,7 @@ def test_battery_e3_consistency():
         inter = w1 & w2
         union = w1 | w2
         return len(inter) / len(union) if union else 0
+
     similarity = jaccard(explanation_a, explanation_b)
     # Critério: similaridade ≥0.7 (explicações idênticas → 1.0)
     assert similarity >= 0.7, f"Consistência abaixo do mínimo: {similarity:.2f}"
@@ -153,18 +161,26 @@ def test_battery_e5_counterfactuals():
     counterfactuals = [
         {"debt_ratio": 0.35, "income": 800},  # válido, próximo, esparso (1 mudança)
         {"debt_ratio": 0.20, "income": 5000},  # válido, menos próximo, menos esparso
-        {"debt_ratio": 0.45, "income": 800},   # inválido (igual ao original)
+        {"debt_ratio": 0.45, "income": 800},  # inválido (igual ao original)
     ]
+
     # Validade: mudou a decisão?
     def would_approve(cf):
         return cf["debt_ratio"] < 0.4 and cf["income"] >= 1000
+
     valid = [cf for cf in counterfactuals if would_approve(cf) and cf != original]
+
     # Proximidade: distância L1 ao original
     def l1_distance(cf):
-        return abs(cf["debt_ratio"] - original["debt_ratio"]) + abs(cf["income"] - original["income"]) / 1000
+        return (
+            abs(cf["debt_ratio"] - original["debt_ratio"])
+            + abs(cf["income"] - original["income"]) / 1000
+        )
+
     # Esparsidade: número de características mudadas
     def sparsity(cf):
         return sum(1 for k in original if cf[k] != original[k])
+
     # Melhor contrafactual: válido, mais próximo, mais esparso
     if valid:
         best = min(valid, key=lambda cf: (l1_distance(cf), sparsity(cf)))
@@ -186,14 +202,16 @@ def test_battery_e6_proofs():
     # Prova: cada violação tem explicação
     proof_steps = []
     for v in violations:
-        proof_steps.append({
-            "type": "violation",
-            "rule_id": "unknown",  # RuleEngine não expõe rule_id diretamente
-            "explanation": v.explanation,
-            "severity": str(v.severity),
-        })
+        proof_steps.append(
+            {
+                "type": "violation",
+                "rule_id": "unknown",  # RuleEngine não expõe rule_id diretamente
+                "explanation": v.explanation,
+                "severity": str(v.severity),
+            }
+        )
     # Critério: pelo menos 1 passo de prova gerado
-    assert len(proof_steps) >= 1, f"Prova vazia: 0 passos de prova"
+    assert len(proof_steps) >= 1, "Prova vazia: 0 passos de prova"
     # Cada passo deve ter explicação não vazia
     for step in proof_steps:
         assert len(step["explanation"]) > 0, "Passo de prova sem explicação"
@@ -216,7 +234,7 @@ def test_battery_e7_causality():
         decisions.append(decision)
     # Efeito causal: mudança na decisão quando debt_ratio cruza threshold
     # Verificar que há uma transição clara
-    transitions = sum(1 for i in range(1, len(decisions)) if decisions[i] != decisions[i-1])
+    transitions = sum(1 for i in range(1, len(decisions)) if decisions[i] != decisions[i - 1])
     # Critério: pelo menos 1 transição (efeito causal detetável)
     assert transitions >= 1, f"Nenhuma transição causal detetada: {decisions}"
 

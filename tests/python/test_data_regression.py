@@ -1,23 +1,35 @@
 """Regressão M6 — Data & Golden Datasets."""
-import sys, os
+
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../build"))
 import _ai_eval_core as core
 
+
 def test_regression_golden_hash_deterministic():
     ds = core.GoldenDataset()
-    e = core.GoldenEntry(); e.id = "g1"; e.domain = "d"; e.question = "q"; e.expected_answer = "a"
+    e = core.GoldenEntry()
+    e.id = "g1"
+    e.domain = "d"
+    e.question = "q"
+    e.expected_answer = "a"
     ds.load([e], "v1.0")
     a = ds.content_hash
     b = ds.content_hash
     assert a == b
 
+
 def test_regression_generator_seed_stable():
     gen = core.TestCaseGenerator(123)
-    t = core.Template(); t.domain = "math"; t.question_patterns = ["Q {a}+{b}?"]
+    t = core.Template()
+    t.domain = "math"
+    t.question_patterns = ["Q {a}+{b}?"]
     gen.add_template(t)
     a = gen.generate(3, "math")
     b = gen.generate(3, "math")
     assert a == b
+
 
 def test_regression_validator_idempotent():
     v = core.DataValidator()
@@ -26,6 +38,7 @@ def test_regression_validator_idempotent():
     a = v.validate(fields)
     b = v.validate(fields)
     assert a.valid == b.valid is True
+
 
 def test_regression_lineage_chain_stable():
     lin = core.DataLineage()
